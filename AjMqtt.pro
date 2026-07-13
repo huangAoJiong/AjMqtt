@@ -4,7 +4,7 @@ QT       += mqtt
 TEMPLATE  = app
 TARGET    = AjMqtt
 
-include(../../project.pri)
+include(project.pri)
 
 CONFIG   += c++17
 CONFIG   += warn_on
