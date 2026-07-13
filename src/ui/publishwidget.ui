@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PublishWidget</class>
+ <widget class="QWidget" name="PublishWidget">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>8</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QGroupBox" name="publishGroupBox">
+     <property name="title"><string>发布消息</string></property>
+     <layout class="QVBoxLayout" name="groupLayout">
+      <property name="spacing"><number>8</number></property>
+      <item>
+       <layout class="QHBoxLayout" name="targetLayout">
+        <item><widget class="QLabel" name="targetLabel"><property name="text"><string>发布目标：</string></property></widget></item>
+        <item><widget class="QComboBox" name="publishTargetCombo"><property name="minimumWidth"><number>180</number></property></widget></item>
+        <item><widget class="QLabel" name="targetHintLabel"><property name="text"><string>定时发布启动后将锁定目标</string></property></widget></item>
+        <item><spacer name="targetSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="topicLayout">
+        <item><widget class="QLabel" name="topicLabel"><property name="text"><string>主题：</string></property></widget></item>
+        <item><widget class="QLineEdit" name="topicInput"><property name="placeholderText"><string>输入发布主题</string></property></widget></item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QSplitter" name="editorSplitter">
+        <property name="orientation"><enum>Qt::Horizontal</enum></property>
+        <widget class="QWidget" name="savedTopicsPanel" native="true">
+         <layout class="QVBoxLayout" name="savedTopicsLayout">
+          <property name="spacing"><number>4</number></property>
+          <property name="leftMargin"><number>0</number></property>
+          <property name="topMargin"><number>0</number></property>
+          <property name="rightMargin"><number>4</number></property>
+          <property name="bottomMargin"><number>0</number></property>
+          <item><widget class="QLabel" name="savedTopicsLabel"><property name="text"><string>已保存主题：</string></property></widget></item>
+          <item><widget class="QListWidget" name="savedTopicsList"><property name="minimumWidth"><number>120</number></property></widget></item>
+          <item>
+           <layout class="QHBoxLayout" name="savedButtonsLayout">
+            <item><widget class="QPushButton" name="saveTopicButton"><property name="text"><string>保存</string></property></widget></item>
+            <item><widget class="QPushButton" name="deleteSavedTopicButton"><property name="text"><string>删除</string></property></widget></item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QPlainTextEdit" name="payloadEditor">
+         <property name="placeholderText"><string>输入消息内容</string></property>
+        </widget>
+       </widget>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="controlLayout">
+        <item><widget class="QLabel" name="formatLabel"><property name="text"><string>格式：</string></property></widget></item>
+        <item><widget class="QComboBox" name="payloadFormatCombo"><item><property name="text"><string>UTF-8</string></property></item><item><property name="text"><string>JSON</string></property></item><item><property name="text"><string>HEX</string></property></item><item><property name="text"><string>Base64</string></property></item></widget></item>
+        <item><widget class="QLabel" name="qosLabel"><property name="text"><string>QoS：</string></property></widget></item>
+        <item><widget class="QComboBox" name="publishQosCombo"><item><property name="text"><string>0</string></property></item><item><property name="text"><string>1</string></property></item><item><property name="text"><string>2</string></property></item></widget></item>
+        <item><widget class="QCheckBox" name="retainCheck"><property name="text"><string>Retain</string></property></widget></item>
+        <item><spacer name="controlSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+        <item><widget class="QPushButton" name="publishButton"><property name="text"><string>发布</string></property></widget></item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="timedLayout">
+        <item><widget class="QLabel" name="timedIntervalLabel"><property name="text"><string>定时间隔（ms）：</string></property></widget></item>
+        <item><widget class="QSpinBox" name="timedIntervalSpinBox"><property name="minimum"><number>100</number></property><property name="maximum"><number>3600000</number></property><property name="singleStep"><number>100</number></property><property name="value"><number>1000</number></property></widget></item>
+        <item><widget class="QLabel" name="sendCountLabel"><property name="text"><string>次数（0=无限）：</string></property></widget></item>
+        <item><widget class="QSpinBox" name="sendCountSpinBox"><property name="minimum"><number>0</number></property><property name="maximum"><number>1000000000</number></property><property name="value"><number>0</number></property></widget></item>
+        <item><widget class="QPushButton" name="timedPublishButton"><property name="text"><string>开始定时</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+        <item><spacer name="timedSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

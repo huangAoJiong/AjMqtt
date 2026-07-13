@@ -1,0 +1,143 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FilterWidget</class>
+ <widget class="QWidget" name="FilterWidget">
+  <layout class="QHBoxLayout" name="mainLayout">
+   <property name="spacing">
+    <number>4</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QCheckBox" name="enableTopicCheck">
+     <property name="text">
+      <string>主题</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="filterTopicEdit">
+     <property name="placeholderText">
+      <string>支持 + / #</string>
+     </property>
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="minimumWidth">
+      <number>90</number>
+     </property>
+     <property name="maximumWidth">
+      <number>150</number>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="enableKeywordCheck">
+     <property name="text">
+      <string>关键字</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="filterKeywordEdit">
+     <property name="placeholderText">
+      <string>匹配内容</string>
+     </property>
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="minimumWidth">
+      <number>90</number>
+     </property>
+     <property name="maximumWidth">
+      <number>150</number>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="enableConnectionCheck">
+     <property name="text">
+      <string>连接</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QComboBox" name="filterConnectionComboBox">
+     <item>
+      <property name="text">
+       <string>全部</string>
+      </property>
+     </item>
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+     <property name="minimumWidth">
+      <number>80</number>
+     </property>
+     <property name="maximumWidth">
+      <number>120</number>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="enableTimeRangeCheck">
+     <property name="text">
+      <string>时间</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDateTimeEdit" name="filterFromDateTime">
+     <property name="displayFormat">
+      <string>MM-dd HH:mm</string>
+     </property>
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="timeSeparatorLabel">
+     <property name="text">
+      <string>~</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDateTimeEdit" name="filterToDateTime">
+     <property name="displayFormat">
+      <string>MM-dd HH:mm</string>
+     </property>
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="resetFilterButton">
+     <property name="text">
+      <string>重置</string>
+     </property>
+     <property name="minimumWidth">
+      <number>50</number>
+     </property>
+     <property name="maximumWidth">
+      <number>60</number>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,10 @@
+<RCC>
+    <qresource prefix="/styles">
+        <file>src/ui/AjMqtt.qss</file>
+        <file>src/ui/AjMqtt-Day.qss</file>
+        <file>src/ui/AjMqtt-Night.qss</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file>assets/AjMqtt-icon.png</file>
+    </qresource>
+</RCC>

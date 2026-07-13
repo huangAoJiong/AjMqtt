@@ -1,0 +1,421 @@
+﻿QMainWindow#MainWindow,
+QDialog#ConnectionEditDialog,
+QWidget#PublishWidget,
+QWidget#SubscribeWidget,
+QWidget#MessageLogWidget,
+QWidget#FilterWidget
+{
+    background-color: #050505;
+    color: #e0e0e0;
+    font: 15px "Microsoft YaHei";
+}
+
+QLabel
+{
+    color: #e0e0e0;
+}
+
+QMainWindow#MainWindow QMenuBar,
+QMainWindow#MainWindow QMenu
+{
+    background-color: #050505;
+    color: #cccccc;
+}
+
+QMainWindow#MainWindow QMenuBar::item:selected,
+QMainWindow#MainWindow QMenu::item:selected
+{
+    background-color: #bb86fc;
+    color: #000000;
+}
+
+QGroupBox
+{
+    border: 1px solid #3a2a5c;
+    border-radius: 8px;
+    margin-top: 18px;
+    padding-top: 8px;
+    background-color: #0d0d0d;
+}
+
+QGroupBox::title
+{
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    padding: 0 8px;
+    left: 12px;
+    color: #bb86fc;
+    font: bold 15px "Microsoft YaHei";
+}
+
+QPushButton
+{
+    min-height: 30px;
+    min-width: 72px;
+    border: 1px solid #3a2a5c;
+    border-radius: 6px;
+    background-color: #111111;
+    color: #e0e0e0;
+    padding: 4px 12px;
+}
+
+QPushButton:hover
+{
+    background-color: #1e1440;
+    border-color: #bb86fc;
+}
+
+QPushButton:pressed
+{
+    background-color: #2a1a5a;
+}
+
+QPushButton:disabled
+{
+    background-color: #0a0a0a;
+    border-color: #2a2040;
+    color: #555555;
+}
+
+QPushButton#newConnectionButton,
+QPushButton#copyConnectionButton,
+QPushButton#publishButton,
+QPushButton#subscribeButton,
+QPushButton#unsubscribeButton,
+QPushButton#clearMessagesButton,
+QPushButton#btnOk,
+QPushButton#btnCancel
+{
+    min-width: 90px;
+}
+
+QLineEdit,
+QPlainTextEdit,
+QComboBox,
+QDateTimeEdit,
+QSpinBox
+{
+    border: 1px solid #3a2a5c;
+    border-radius: 6px;
+    background-color: #000000;
+    color: #e0e0e0;
+    selection-background-color: #bb86fc;
+    selection-color: #000000;
+    padding: 4px 8px;
+}
+
+QLineEdit:focus,
+QPlainTextEdit:focus,
+QComboBox:focus,
+QDateTimeEdit:focus,
+QSpinBox:focus,
+QListWidget:focus,
+QTableView:focus
+{
+    border-color: #00bcd4;
+}
+
+QLineEdit:disabled,
+QPlainTextEdit:disabled,
+QComboBox:disabled,
+QDateTimeEdit:disabled,
+QSpinBox:disabled,
+QListWidget:disabled,
+QTableView:disabled,
+QLabel:disabled
+{
+    background-color: #080808;
+    border-color: #2a2040;
+    color: #444444;
+}
+
+QComboBox::drop-down
+{
+    border: none;
+    width: 20px;
+}
+
+QComboBox QAbstractItemView
+{
+    background-color: #000000;
+    border: 1px solid #bb86fc;
+    selection-background-color: #bb86fc;
+    selection-color: #000000;
+    outline: none;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button
+{
+    border: none;
+    width: 18px;
+    background-color: #000000;
+}
+
+QSpinBox::up-arrow,
+QSpinBox::down-arrow
+{
+    width: 8px;
+    height: 8px;
+}
+
+QSpinBox::up-button:disabled,
+QSpinBox::down-button:disabled
+{
+    background-color: #080808;
+}
+
+QTabWidget::pane
+{
+    border: 1px solid #3a2a5c;
+    top: -1px;
+    background-color: #0d0d0d;
+    border-radius: 6px;
+}
+
+QTabBar::tab
+{
+    min-width: 92px;
+    padding: 8px 16px;
+    border: 1px solid #3a2a5c;
+    border-bottom: none;
+    background-color: #080808;
+    color: #888888;
+    margin-right: 2px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+QTabBar::tab:selected
+{
+    background-color: #1e1440;
+    color: #bb86fc;
+}
+
+QListWidget,
+QTableView
+{
+    background-color: #000000;
+    alternate-background-color: #0d0d0d;
+}
+
+QHeaderView::section
+{
+    background-color: #111111;
+    border: 1px solid #3a2a5c;
+    color: #f0f0f0;
+    min-height: 34px;
+    padding: 6px 8px;
+    font: 14px "Microsoft YaHei";
+}
+
+QTableView::item:selected,
+QListWidget::item:selected
+{
+    background-color: rgba(187, 134, 252, 0.3);
+    color: #ffffff;
+}
+
+QTableView::item
+{
+    color: #e0e0e0;
+    padding: 2px 4px;
+}
+
+QListWidget::item
+{
+    color: #e0e0e0;
+    padding: 4px 6px;
+}
+
+QListWidget::item:hover
+{
+    background-color: rgba(187, 134, 252, 0.12);
+}
+
+QMessageBox
+{
+    background-color: #050505;
+    color: #e0e0e0;
+}
+
+QMessageBox QLabel
+{
+    color: #e0e0e0;
+}
+
+QMessageBox QPushButton
+{
+    min-width: 72px;
+    min-height: 28px;
+}
+
+QCheckBox
+{
+    color: #cccccc;
+    spacing: 8px;
+}
+
+QCheckBox::indicator
+{
+    width: 14px;
+    height: 14px;
+}
+
+QCheckBox::indicator:unchecked
+{
+    border: 1px solid #bb86fc;
+    border-radius: 3px;
+    background-color: #000000;
+}
+
+QCheckBox::indicator:checked
+{
+    border: 1px solid #bb86fc;
+    border-radius: 3px;
+    background-color: #bb86fc;
+}
+
+QCheckBox:disabled
+{
+    color: #444444;
+}
+
+QCheckBox::indicator:disabled
+{
+    border-color: #2a2040;
+    background-color: #080808;
+}
+
+QLabel#statusLabel
+{
+    color: #cccccc;
+    padding: 2px 8px;
+}
+
+QLabel#statusLabel[state="connected"]
+{
+    color: #22c55e;
+}
+
+QLabel#statusLabel[state="disconnected"]
+{
+    color: #9ca3af;
+}
+
+QLabel#statusLabel[state="connecting"],
+QLabel#statusLabel[state="disconnecting"]
+{
+    color: #ffd740;
+}
+
+QLabel#statusLabel[state="error"]
+{
+    color: #ef4444;
+}
+
+QStatusBar
+{
+    background-color: #050505;
+    color: #cccccc;
+}
+
+QSplitter::handle
+{
+    background-color: #3a2a5c;
+}
+QWidget#leftPanel { background: #050505; }
+QWidget#leftBrand { background: #050505; }
+QLabel#leftBrandIcon {
+    border: none;
+    border-radius: 7px;
+    background: #3398f7;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+}
+QLabel#leftBrandTitle {
+    border: none;
+    background: transparent;
+    color: #e0e0e0;
+    font-size: 14px;
+    font-weight: 500;
+}
+QGroupBox#connectionGroupBox {
+    border: none;
+    background: #050505;
+    margin-top: 34px;
+    color: #bb86fc;
+    font-size: 12px;
+}
+QGroupBox#connectionGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 16px;
+    top: 4px;
+}
+QListWidget#connectionListView { border: none; background: transparent; outline: none; }
+QListWidget#connectionListView::item { border: none; padding: 0; margin: 2px 0; background: transparent; }
+QFrame#connectionCard { border: none; border-radius: 6px; background: transparent; }
+QFrame#connectionCard[online="true"] { background: rgba(34, 197, 94, 0.14); }
+QFrame#connectionCard[selected="true"] { background: #3398f7; }
+QFrame#connectionCard[selected="true"][online="true"] { background: #247fd6; }
+QLabel#connectionCardName { border: none; background: transparent; color: #e0e0e0; font-size: 13px; font-weight: 400; }
+QLabel#connectionCardAddress { border: none; background: transparent; color: #9ca3af; font-size: 12px; }
+QLabel#connectionStatusDot { border: none; background: transparent; color: #666666; font-size: 16px; }
+QFrame#connectionCard[online="true"] QLabel#connectionStatusDot { color: #22c55e; }
+QFrame#connectionCard[online="true"] QLabel#connectionCardName { color: #9fffc1; font-weight: 600; }
+QLabel#connectionCardArrow { border: none; background: transparent; color: #cccccc; font-size: 24px; font-weight: 300; }
+QFrame#connectionCard[selected="true"] QLabel#connectionCardName { color: #ffffff; font-weight: 600; }
+QFrame#connectionCard[selected="true"] QLabel#connectionCardAddress { color: #e5f2ff; }
+QFrame#connectionCard[selected="true"] QLabel#connectionCardArrow { color: #ffffff; }
+QFrame#connectionCard[selected="true"] QLabel#connectionStatusDot { color: #22c55e; }
+QPushButton#newConnectionButton {
+    border: none;
+    border-radius: 9px;
+    padding: 7px 12px;
+    background: #111418;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+}
+QPushButton#copyConnectionButton {
+    border: 1px solid #3a2a5c;
+    border-radius: 8px;
+    padding: 6px 11px;
+    background: #111111;
+    color: #e0e0e0;
+    text-align: left;
+}
+QTreeWidget#subscribedList,
+QWidget#subscriptionRow {
+    background: #050505;
+    color: #e0e0e0;
+}
+QTreeWidget#subscribedList::item {
+    background: #050505;
+    color: #e0e0e0;
+}
+QTreeWidget#subscribedList::item:selected {
+    background: #202040;
+}
+QTreeWidget#subscribedList QHeaderView::section {
+    background: #111111;
+    color: #e0e0e0;
+    border-color: #3a2a5c;
+}
+QLabel#subscriptionTopicLabel {
+    background: transparent;
+    color: #e0e0e0;
+}
+QLabel#subscriptionAliasLabel {
+    background: transparent;
+    color: #9ca3af;
+}
+QWidget#subscriptionRow[paused="true"] {
+    background: rgba(120, 120, 120, 0.22);
+}
+QLabel#subscriptionTopicLabel[paused="true"],
+QLabel#subscriptionAliasLabel[paused="true"] {
+    color: #777777;
+}

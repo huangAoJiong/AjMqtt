@@ -1,0 +1,42 @@
+# Local tooling metadata
+.agents/
+.omo/
+
+# Qt Creator and qmake generated files
+*.pro.user*
+.qmake.stash
+.qmake.cache
+Makefile
+Makefile.*
+object_script.*
+*_resource.rc
+moc_*.cpp
+moc_predefs.h
+qrc_*.cpp
+ui_*.h
+
+# Build and deployment output
+debug/
+release/
+bin/
+build*/
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+*.pdb
+
+# Test/runtime output
+tests/testlog.txt
+*.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
