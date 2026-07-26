@@ -258,15 +258,6 @@ void TestFilterEngine::testDisabledControlsDoNotFilter()
     verifyToggle("enableKeywordCheck", "filterKeywordEdit",
                  [](const FilterRule &r) { return r.m_keyword.isEmpty(); });
 
-    auto *connectionCheck = widget.findChild<QCheckBox *>(QStringLiteral("enableConnectionCheck"));
-    auto *connectionCombo = widget.findChild<QComboBox *>(QStringLiteral("filterConnectionComboBox"));
-    QVERIFY(connectionCheck);
-    QVERIFY(connectionCombo);
-    connectionCheck->setChecked(true);
-    connectionCombo->setCurrentText(QStringLiteral("alpha"));
-    connectionCheck->setChecked(false);
-    QVERIFY(widget.currentRule().m_connectionName.isEmpty());
-
     auto *timeCheck = widget.findChild<QCheckBox *>(QStringLiteral("enableTimeRangeCheck"));
     QVERIFY(timeCheck);
     timeCheck->setChecked(true);

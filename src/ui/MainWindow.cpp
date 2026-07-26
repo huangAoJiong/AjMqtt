@@ -81,7 +81,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_ui->setupUi(this);
     m_ui->leftPanel->setMinimumWidth(240);
     m_ui->splitter->setSizes(QList<int>() << 250 << 850);
-    m_ui->leftPanelLayout->setContentsMargins(0, 18, 0, 0);
+    m_ui->verticalLayout->setContentsMargins(0, 0, 0, 0);
+    m_ui->verticalLayout->setSpacing(0);
+    m_ui->leftPanelLayout->setContentsMargins(0, 0, 0, 0);
     m_ui->leftPanelLayout->setStretch(1, 1);
     m_ui->connectionGroupBox->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     m_ui->connectionListView->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
@@ -89,23 +91,15 @@ MainWindow::MainWindow(QWidget *parent)
     m_ui->connectionGroupLayout->setSpacing(10);
     m_ui->connectionButtonLayout->setVerticalSpacing(8);
     m_ui->connectionGroupLayout->setStretch(0, 1);
-    auto *brandWidget = new QWidget(m_ui->leftPanel);
-    brandWidget->setObjectName(QStringLiteral("leftBrand"));
-    auto *brandLayout = new QHBoxLayout(brandWidget);
-    brandLayout->setContentsMargins(14, 0, 10, 10);
-    brandLayout->setSpacing(8);
-    auto *brandIcon = new QLabel(QStringLiteral("⌁"), brandWidget);
-    brandIcon->setObjectName(QStringLiteral("leftBrandIcon"));
-    brandIcon->setAlignment(Qt::AlignCenter);
-    brandIcon->setFixedSize(28, 28);
-    auto *brandTitle = new QLabel(QStringLiteral("AjMqtt"), brandWidget);
-    brandTitle->setObjectName(QStringLiteral("leftBrandTitle"));
-    brandLayout->addWidget(brandIcon);
-    brandLayout->addWidget(brandTitle, 1);
-    m_ui->leftPanelLayout->insertWidget(0, brandWidget);
+    m_ui->widget->hide();
+    m_ui->btnLinkHide->show();
+    m_ui->btnLinkShow->setText(QStringLiteral("›"));
+    m_ui->btnLinkHide->setText(QStringLiteral("‹"));
+    m_ui->btnLinkShow->setFixedSize(34, 34);
+    m_ui->btnLinkHide->setFixedSize(34, 34);
+    m_ui->widget->setFixedWidth(42);
     m_ui->leftPanelLayout->setStretch(0, 0);
     m_ui->leftPanelLayout->setStretch(1, 1);
-    m_ui->leftPanelLayout->setStretch(2, 0);
     m_ui->connectionGroupBox->setTitle(QStringLiteral("连接配置"));
     m_ui->newConnectionButton->setText(QStringLiteral("+  新建连接"));
     m_ui->copyConnectionButton->setText(QStringLiteral("▣  复制当前连接"));
@@ -265,12 +259,30 @@ void MainWindow::sltCopyConnection()
         newName = QStringLiteral("%1 %2").arg(baseName).arg(index++);
 
     profile.m_name = newName;
-    m_profileStore->saveProfile(profile);
+
+    ConnectionEditDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("复制连接配置"));
+    dialog.setProfile(profile);
+    if (dialog.exec() != QDialog::Accepted)
+    {
+        return;
+    }
+
+    ConnectionProfile copiedProfile = dialog.profile();
+    if (copiedProfile.m_name.isEmpty()) { QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("连接名称不能为空")); return; }
+    if (copiedProfile.m_host.isEmpty()) { QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("主机地址不能为空")); return; }
+    if (m_profileStore->findByName(copiedProfile.m_name).isValid())
+    {
+        QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("连接名称 \"%1\" 已存在").arg(copiedProfile.m_name));
+        return;
+    }
+
+    m_profileStore->saveProfile(copiedProfile);
     refreshConnectionList();
     for (int i = 0; i < m_ui->connectionListView->count(); ++i)
     {
         auto *copied = m_ui->connectionListView->item(i);
-        if (copied && copied->data(Qt::UserRole).toString() == newName)
+        if (copied && copied->data(Qt::UserRole).toString() == copiedProfile.m_name)
         {
             m_ui->connectionListView->setCurrentItem(copied);
             break;
@@ -296,9 +308,10 @@ void MainWindow::sltConnect()
     }
 
     m_ui->subscribeWidget->setConnectionName(name);
-    m_ui->subscribeWidget->resetSubscriptions(profile.m_defaultSubscriptions,
-                                              profile.m_defaultQoS);
+    m_ui->subscribeWidget->mergeDefaultSubscriptions(profile.m_defaultSubscriptions,
+                                                     profile.m_defaultQoS);
     adapter->sltConnect(profile);
+    synchronizeSession(adapter);
 }
 
 void MainWindow::sltDisconnect()
@@ -337,7 +350,7 @@ void MainWindow::sltSubscriptionPaused(const QString &topic, bool paused, int qo
 
 void MainWindow::synchronizeSession(MqttSessionAdapter *session)
 {
-    if (!session || session->state() != IMqttSessionAdapter::State::Connected) return;
+    if (!session || session->state() == IMqttSessionAdapter::State::Disconnected) return;
     const auto plans = m_ui->subscribeWidget->subscriptionPlans();
     for (const auto &plan : plans)
     {
@@ -413,11 +426,11 @@ void MainWindow::sltConnectionSelected()
     if (it != m_sessions.end()) bindSession(it.value()); else unbindSession();
     ConnectionProfile profile = m_profileStore->findByName(name);
     m_ui->subscribeWidget->setConnectionName(name);
-    m_ui->publishWidget->sltUpdateConnectionTargets(QStringList{name}, name);
     if (profile.isValid())
     {
         m_currentProfile = profile;
     }
+    updatePublishTargets();
     updateUIState();
     updateStatusForSelectedConnection();
 }
@@ -551,8 +564,37 @@ void MainWindow::updateUIState()
     updateCurrentConnectionDisplay();
 }
 
+void MainWindow::sltBtnLinkHide()
+{
+    const QList<int> sizes = m_ui->splitter->sizes();
+    if (!sizes.isEmpty() && sizes.first() > 0)
+    {
+        m_leftPanelLastWidth = sizes.first();
+    }
+
+    m_ui->leftPanel->hide();
+    m_ui->btnLinkHide->hide();
+    m_ui->widget->show();
+}
+
+void MainWindow::sltBtnLinkShow()
+{
+    m_ui->leftPanel->show();
+    m_ui->widget->hide();
+    m_ui->btnLinkHide->show();
+
+    const int totalWidth = qMax(m_ui->splitter->width(), m_leftPanelLastWidth + 400);
+    const int leftWidth = qBound(m_ui->leftPanel->minimumWidth(),
+                                 m_leftPanelLastWidth,
+                                 qMax(m_ui->leftPanel->minimumWidth(), totalWidth - 200));
+    m_ui->splitter->setSizes(QList<int>() << leftWidth << qMax(200, totalWidth - leftWidth));
+}
+
 void MainWindow::setupConnections()
 {
+    connect(m_ui->btnLinkHide, &QPushButton::clicked, this, &MainWindow::sltBtnLinkHide);
+    connect(m_ui->btnLinkShow, &QPushButton::clicked, this, &MainWindow::sltBtnLinkShow);
+
     connect(m_ui->newConnectionButton, &QPushButton::clicked, this, &MainWindow::sltNewConnection);
     connect(m_ui->copyConnectionButton, &QPushButton::clicked, this, &MainWindow::sltCopyConnection);
     connect(m_ui->connectionListView, &QListWidget::itemSelectionChanged, this, &MainWindow::sltConnectionSelected);
@@ -575,7 +617,7 @@ void MainWindow::setupConnections()
     connect(m_ui->subscribeWidget, &SubscribeWidget::sigSubscriptionPaused, this, &MainWindow::sltSubscriptionPaused);
     connect(m_ui->actionExit, &QAction::triggered, this, &QWidget::close);
     connect(m_ui->actionAbout, &QAction::triggered, this, [this]()
-    { QMessageBox::about(this, QStringLiteral("关于 AjMqtt"), QStringLiteral("AjMqtt v1.0\n\n基于 Qt MQTT 的 MQTT 桌面工具")); });
+    { QMessageBox::about(this, QStringLiteral("关于 AjMqtt"), QStringLiteral("AjMqtt v3.2\n\n基于 Qt MQTT 的 MQTT 桌面工具\n(By Haoj)")); });
 
     auto makeTA = [this](QAction *a, const QString &p)
     { connect(a, &QAction::triggered, this, [this,a,p]()
@@ -629,6 +671,3 @@ void MainWindow::closeEvent(QCloseEvent *event)
     saveSettings();
     event->accept();
 }
-
-
-

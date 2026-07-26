@@ -20,6 +20,7 @@ debug/
 release/
 bin/
 build*/
+dist/
 
 # Compiled artifacts
 *.o
@@ -32,6 +33,8 @@ build*/
 
 # Test/runtime output
 tests/testlog.txt
+tests/test-output.txt
+tests/test-logs/
 *.log
 
 # OS/editor files

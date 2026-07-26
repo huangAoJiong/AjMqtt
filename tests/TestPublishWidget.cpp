@@ -1,10 +1,13 @@
 ﻿#include "TestPublishWidget.h"
 
+#include <QApplication>
+#include <QDialog>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTimer>
 #include <QUuid>
 #include <QtTest/QtTest>
 
@@ -98,6 +101,56 @@ void TestPublishWidget::testTimedPublishContinuesAfterConnectionSwitch()
     widget.sltStopTimedPublishing();
 }
 
+void TestPublishWidget::testMultipleConnectionsKeepIndependentTimedPublish()
+{
+    PublishWidget widget;
+    const QString connectionA = QStringLiteral("multi-a-%1").arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
+    const QString connectionB = QStringLiteral("multi-b-%1").arg(QUuid::createUuid().toString(QUuid::WithoutBraces));
+    widget.sltUpdateConnectionTargets({connectionA, connectionB}, connectionA);
+
+    auto *topic = widget.findChild<QLineEdit *>(QStringLiteral("topicInput"));
+    auto *payload = widget.findChild<QPlainTextEdit *>(QStringLiteral("payloadEditor"));
+    auto *intervalSpin = widget.findChild<QSpinBox *>(QStringLiteral("timedIntervalSpinBox"));
+    auto *timedButton = widget.findChild<QPushButton *>(QStringLiteral("timedPublishButton"));
+    QVERIFY(topic && payload && intervalSpin && timedButton);
+
+    intervalSpin->setValue(50);
+    topic->setText(QStringLiteral("a/timed"));
+    payload->setPlainText(QStringLiteral("payload-a"));
+    timedButton->click();
+    QVERIFY(timedButton->isChecked());
+
+    widget.sltUpdateConnectionTargets({connectionA, connectionB}, connectionB);
+    QVERIFY(!timedButton->isChecked());
+    intervalSpin->setValue(50);
+    topic->setText(QStringLiteral("b/timed"));
+    payload->setPlainText(QStringLiteral("payload-b"));
+    timedButton->click();
+    QVERIFY(timedButton->isChecked());
+
+    QSignalSpy spy(&widget, &PublishWidget::sigPublishRequested);
+    QTRY_VERIFY_WITH_TIMEOUT(spy.count() >= 4, 500);
+
+    bool sawA = false;
+    bool sawB = false;
+    for (const auto &args : spy)
+    {
+        const QStringList targets = args.at(0).toStringList();
+        if (targets == QStringList{connectionA}) sawA = true;
+        if (targets == QStringList{connectionB}) sawB = true;
+    }
+    QVERIFY(sawA);
+    QVERIFY(sawB);
+
+    widget.sltUpdateConnectionTargets({connectionA, connectionB}, connectionA);
+    QVERIFY(timedButton->isChecked());
+    QCOMPARE(timedButton->text(), QStringLiteral("停止定时"));
+
+    widget.sltStopTimedPublishing();
+    widget.sltUpdateConnectionTargets({connectionA, connectionB}, connectionB);
+    widget.sltStopTimedPublishing();
+}
+
 void TestPublishWidget::testSaveTopicButtonAddsTemplate()
 {
     PublishWidget widget;
@@ -115,6 +168,15 @@ void TestPublishWidget::testSaveTopicButtonAddsTemplate()
 
     topic->setText(QStringLiteral("template/topic"));
     payload->setPlainText(QStringLiteral("template-payload"));
+    QTimer::singleShot(0, []()
+    {
+        auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+        QVERIFY(dialog != nullptr);
+        auto *nameInput = dialog->findChild<QLineEdit *>(QStringLiteral("lineEdit"));
+        QVERIFY(nameInput != nullptr);
+        nameInput->setText(QStringLiteral("template/topic"));
+        dialog->accept();
+    });
     saveButton->click();
 
     QCOMPARE(savedList->count(), 1);

@@ -2,6 +2,14 @@
 <ui version="4.0">
  <class>SubscribeWidget</class>
  <widget class="QWidget" name="SubscribeWidget">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>552</width>
+    <height>221</height>
+   </rect>
+  </property>
   <layout class="QVBoxLayout" name="mainLayout">
    <property name="spacing">
     <number>4</number>
@@ -33,15 +41,16 @@
         <string>输入订阅主题，支持 + / #</string>
        </property>
       </widget>
-      </item>
-      <item>
-       <widget class="QLineEdit" name="subscribeAliasInput">
-        <property name="placeholderText"><string>显示别名（可选）</string></property>
-        <property name="maximumWidth"><number>180</number></property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="qosLabel">
+     </item>
+     <item>
+      <widget class="QLineEdit" name="subscribeAliasInput">
+       <property name="placeholderText">
+        <string>显示别名（可选）</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="qosLabel">
        <property name="text">
         <string>QoS：</string>
        </property>
@@ -49,9 +58,21 @@
      </item>
      <item>
       <widget class="QComboBox" name="subscribeQosCombo">
-       <item><property name="text"><string>0</string></property></item>
-       <item><property name="text"><string>1</string></property></item>
-       <item><property name="text"><string>2</string></property></item>
+       <item>
+        <property name="text">
+         <string>0</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>1</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>2</string>
+        </property>
+       </item>
       </widget>
      </item>
      <item>
@@ -84,19 +105,19 @@
       </property>
       <property name="maximumSize">
        <size>
-         <width>16777215</width>
+        <width>16777215</width>
         <height>16777215</height>
        </size>
       </property>
       <property name="frameShape">
        <enum>QFrame::StyledPanel</enum>
       </property>
-      <property name="rootIsDecorated"><bool>false</bool></property>
-      <property name="alternatingRowColors"><bool>true</bool></property>
-      <column><property name="text"><string>主题</string></property></column>
-      <column><property name="text"><string>QoS</string></property></column>
-      <column><property name="text"><string>状态</string></property></column>
-      <column><property name="text"><string>操作</string></property></column>
+      <property name="alternatingRowColors">
+       <bool>true</bool>
+      </property>
+      <property name="rootIsDecorated">
+       <bool>false</bool>
+      </property>
      </widget>
      <widget class="MessageLogWidget" name="messageLogWidget" native="true"/>
     </widget>

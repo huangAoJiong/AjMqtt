@@ -17,6 +17,7 @@ INCLUDEPATH += $$PWD/src
 
 # ── UI / 资源文件 ───────────────────────────────────────────────────
 FORMS += \
+    src/ui/SaveSubTopicDlg.ui \
     src/ui/mainwindow.ui \
     src/ui/connectioneditdialog.ui \
     src/ui/publishwidget.ui \
@@ -41,6 +42,7 @@ SOURCES += \
     src/ui/MainWindow.cpp \
     src/ui/ConnectionEditDialog.cpp \
     src/ui/PublishWidget.cpp \
+    src/ui/SaveSubTopicDlg.cpp \
     src/ui/SubscribeWidget.cpp \
     src/ui/MessageLogWidget.cpp \
     src/ui/FilterWidget.cpp
@@ -60,6 +62,7 @@ HEADERS += \
     src/ui/MainWindow.h \
     src/ui/ConnectionEditDialog.h \
     src/ui/PublishWidget.h \
+    src/ui/SaveSubTopicDlg.h \
     src/ui/SubscribeWidget.h \
     src/ui/MessageLogWidget.h \
     src/ui/FilterWidget.h

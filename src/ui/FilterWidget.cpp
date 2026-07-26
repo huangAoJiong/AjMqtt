@@ -15,8 +15,8 @@ FilterWidget::FilterWidget(QWidget *parent)
             m_ui->filterTopicEdit, &QWidget::setEnabled);
     connect(m_ui->enableKeywordCheck, &QCheckBox::toggled,
             m_ui->filterKeywordEdit, &QWidget::setEnabled);
-    connect(m_ui->enableConnectionCheck, &QCheckBox::toggled,
-            m_ui->filterConnectionComboBox, &QWidget::setEnabled);
+//    connect(m_ui->enableConnectionCheck, &QCheckBox::toggled,
+//            m_ui->filterConnectionComboBox, &QWidget::setEnabled);
     connect(m_ui->enableTimeRangeCheck, &QCheckBox::toggled,
             m_ui->filterFromDateTime, &QWidget::setEnabled);
     connect(m_ui->enableTimeRangeCheck, &QCheckBox::toggled,
@@ -25,8 +25,8 @@ FilterWidget::FilterWidget(QWidget *parent)
             this, &FilterWidget::sltFilterChanged);
     connect(m_ui->enableKeywordCheck, &QCheckBox::toggled,
             this, &FilterWidget::sltFilterChanged);
-    connect(m_ui->enableConnectionCheck, &QCheckBox::toggled,
-            this, &FilterWidget::sltFilterChanged);
+//    connect(m_ui->enableConnectionCheck, &QCheckBox::toggled,
+//            this, &FilterWidget::sltFilterChanged);
     connect(m_ui->enableTimeRangeCheck, &QCheckBox::toggled,
             this, &FilterWidget::sltFilterChanged);
 
@@ -34,8 +34,8 @@ FilterWidget::FilterWidget(QWidget *parent)
             this, &FilterWidget::sltFilterChanged);
     connect(m_ui->filterKeywordEdit, &QLineEdit::textChanged,
             this, &FilterWidget::sltFilterChanged);
-    connect(m_ui->filterConnectionComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &FilterWidget::sltFilterChanged);
+//    connect(m_ui->filterConnectionComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged),
+//            this, &FilterWidget::sltFilterChanged);
     connect(m_ui->filterFromDateTime, &QDateTimeEdit::dateTimeChanged,
             this, &FilterWidget::sltFilterChanged);
     connect(m_ui->filterToDateTime, &QDateTimeEdit::dateTimeChanged,
@@ -66,10 +66,10 @@ FilterRule FilterWidget::currentRule() const
         rule.m_keyword = m_ui->filterKeywordEdit->text().trimmed();
     }
 
-    if (m_ui->enableConnectionCheck->isChecked() && m_ui->filterConnectionComboBox->currentIndex() > 0)
-    {
-        rule.m_connectionName = m_ui->filterConnectionComboBox->currentText();
-    }
+//    if (m_ui->enableConnectionCheck->isChecked() && m_ui->filterConnectionComboBox->currentIndex() > 0)
+//    {
+//        rule.m_connectionName = m_ui->filterConnectionComboBox->currentText();
+//    }
 
     if (m_ui->enableTimeRangeCheck->isChecked())
     {
@@ -84,12 +84,12 @@ void FilterWidget::resetFilter()
 {
     m_ui->enableTopicCheck->setChecked(false);
     m_ui->enableKeywordCheck->setChecked(false);
-    m_ui->enableConnectionCheck->setChecked(false);
+//    m_ui->enableConnectionCheck->setChecked(false);
     m_ui->enableTimeRangeCheck->setChecked(false);
 
     m_ui->filterTopicEdit->clear();
     m_ui->filterKeywordEdit->clear();
-    m_ui->filterConnectionComboBox->setCurrentIndex(0);
+//    m_ui->filterConnectionComboBox->setCurrentIndex(0);
 
     // 榛樿鏃堕棿鑼冨洿涓烘渶杩戜竴灏忔椂
     m_ui->filterFromDateTime->setDateTime(QDateTime::currentDateTime().addSecs(-3600));
@@ -100,17 +100,17 @@ void FilterWidget::resetFilter()
 
 void FilterWidget::setConnectionNames(const QStringList &names)
 {
-    QString current = m_ui->filterConnectionComboBox->currentText();
-    m_ui->filterConnectionComboBox->clear();
-    m_ui->filterConnectionComboBox->addItem(QStringLiteral("鍏ㄩ儴"));
-    m_ui->filterConnectionComboBox->addItems(names);
+//    QString current = m_ui->filterConnectionComboBox->currentText();
+//    m_ui->filterConnectionComboBox->clear();
+//    m_ui->filterConnectionComboBox->addItem(QStringLiteral("鍏ㄩ儴"));
+//    m_ui->filterConnectionComboBox->addItems(names);
 
-    // 鎭㈠褰撳墠閫変腑鐨勯」
-    int idx = m_ui->filterConnectionComboBox->findText(current);
-    if (idx >= 0)
-    {
-        m_ui->filterConnectionComboBox->setCurrentIndex(idx);
-    }
+//    // 鎭㈠褰撳墠閫変腑鐨勯」
+//    int idx = m_ui->filterConnectionComboBox->findText(current);
+//    if (idx >= 0)
+//    {
+//        m_ui->filterConnectionComboBox->setCurrentIndex(idx);
+//    }
 }
 
 void FilterWidget::sltFilterChanged()

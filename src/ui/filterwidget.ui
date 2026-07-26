@@ -2,7 +2,15 @@
 <ui version="4.0">
  <class>FilterWidget</class>
  <widget class="QWidget" name="FilterWidget">
-  <layout class="QHBoxLayout" name="mainLayout">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>844</width>
+    <height>23</height>
+   </rect>
+  </property>
+  <layout class="QHBoxLayout" name="mainLayout" stretch="0,1,0,1,0,1,0,1,0">
    <property name="spacing">
     <number>4</number>
    </property>
@@ -27,17 +35,11 @@
    </item>
    <item>
     <widget class="QLineEdit" name="filterTopicEdit">
-     <property name="placeholderText">
-      <string>支持 + / #</string>
-     </property>
      <property name="enabled">
       <bool>false</bool>
      </property>
-     <property name="minimumWidth">
-      <number>90</number>
-     </property>
-     <property name="maximumWidth">
-      <number>150</number>
+     <property name="placeholderText">
+      <string>支持 + / #</string>
      </property>
     </widget>
    </item>
@@ -50,42 +52,11 @@
    </item>
    <item>
     <widget class="QLineEdit" name="filterKeywordEdit">
+     <property name="enabled">
+      <bool>false</bool>
+     </property>
      <property name="placeholderText">
       <string>匹配内容</string>
-     </property>
-     <property name="enabled">
-      <bool>false</bool>
-     </property>
-     <property name="minimumWidth">
-      <number>90</number>
-     </property>
-     <property name="maximumWidth">
-      <number>150</number>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QCheckBox" name="enableConnectionCheck">
-     <property name="text">
-      <string>连接</string>
-     </property>
-    </widget>
-   </item>
-   <item>
-    <widget class="QComboBox" name="filterConnectionComboBox">
-     <item>
-      <property name="text">
-       <string>全部</string>
-      </property>
-     </item>
-     <property name="enabled">
-      <bool>false</bool>
-     </property>
-     <property name="minimumWidth">
-      <number>80</number>
-     </property>
-     <property name="maximumWidth">
-      <number>120</number>
      </property>
     </widget>
    </item>
@@ -98,11 +69,11 @@
    </item>
    <item>
     <widget class="QDateTimeEdit" name="filterFromDateTime">
-     <property name="displayFormat">
-      <string>MM-dd HH:mm</string>
-     </property>
      <property name="enabled">
       <bool>false</bool>
+     </property>
+     <property name="displayFormat">
+      <string>MM-dd HH:mm</string>
      </property>
     </widget>
    </item>
@@ -115,11 +86,11 @@
    </item>
    <item>
     <widget class="QDateTimeEdit" name="filterToDateTime">
-     <property name="displayFormat">
-      <string>MM-dd HH:mm</string>
-     </property>
      <property name="enabled">
       <bool>false</bool>
+     </property>
+     <property name="displayFormat">
+      <string>MM-dd HH:mm</string>
      </property>
     </widget>
    </item>
@@ -127,12 +98,6 @@
     <widget class="QPushButton" name="resetFilterButton">
      <property name="text">
       <string>重置</string>
-     </property>
-     <property name="minimumWidth">
-      <number>50</number>
-     </property>
-     <property name="maximumWidth">
-      <number>60</number>
      </property>
     </widget>
    </item>

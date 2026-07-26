@@ -54,9 +54,32 @@ QPushButton
     min-width: 72px;
     border: 1px solid #3a2a5c;
     border-radius: 6px;
-    background-color: #111111;
+    background-color: #0d0d0d;
     color: #e0e0e0;
     padding: 4px 12px;
+}
+QPushButton#btnLinkShow,
+QPushButton#btnLinkHide
+{
+    min-width: 34px;
+    max-width: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    border: 1px solid #3a2a5c;
+    border-radius: 8px;
+    background-color: #0d0d0d;
+    color: #bb86fc;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+QPushButton#btnLinkShow:hover,
+QPushButton#btnLinkHide:hover
+{
+    background-color: #1e1440;
+    border-color: #bb86fc;
+    color: #ffffff;
 }
 
 QPushButton:hover
@@ -142,6 +165,12 @@ QComboBox QAbstractItemView
     selection-background-color: #bb86fc;
     selection-color: #000000;
     outline: none;
+}
+
+QComboBox#payloadDisplayFormatCombo
+{
+    min-height: 30px;
+    min-width: 96px;
 }
 
 QSpinBox::up-button,

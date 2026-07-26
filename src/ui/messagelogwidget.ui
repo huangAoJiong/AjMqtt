@@ -2,6 +2,14 @@
 <ui version="4.0">
  <class>MessageLogWidget</class>
  <widget class="QWidget" name="MessageLogWidget">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>351</width>
+    <height>425</height>
+   </rect>
+  </property>
   <layout class="QVBoxLayout" name="mainLayout">
    <property name="spacing">
     <number>8</number>
@@ -19,7 +27,7 @@
     <number>0</number>
    </property>
    <item>
-    <widget class="FilterWidget" name="filterWidget"/>
+    <widget class="FilterWidget" name="filterWidget" native="true"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="toolLayout">
@@ -43,36 +51,57 @@
        </property>
       </spacer>
      </item>
-      <item>
-       <widget class="QPushButton" name="clearMessagesButton">
+     <item>
+      <widget class="QPushButton" name="exportMessagesButton">
+       <property name="text">
+        <string>导出CSV</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="clearMessagesButton">
+       <property name="text">
+        <string>清空</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="payloadDisplayFormatCombo">
+       <item>
         <property name="text">
-         <string>清空</string>
+         <string>Text</string>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="jsonFormatButton">
+       </item>
+       <item>
         <property name="text">
-         <string>JSON 格式化</string>
+         <string>JSON</string>
         </property>
-        <property name="checkable">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="autoScrollButton">
+       </item>
+       <item>
         <property name="text">
-         <string>实时模式</string>
+         <string>HEX</string>
         </property>
-        <property name="checkable">
-         <bool>true</bool>
+       </item>
+       <item>
+        <property name="text">
+         <string>Base64</string>
         </property>
-        <property name="checked">
-         <bool>true</bool>
-        </property>
-       </widget>
-      </item>
+       </item>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="autoScrollButton">
+       <property name="text">
+        <string>切为手动</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
+       </property>
+       <property name="checked">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item>
@@ -92,11 +121,11 @@
       <property name="readOnly">
        <bool>true</bool>
       </property>
-      <property name="placeholderText">
-       <string>选中消息查看详细内容</string>
-      </property>
       <property name="maximumBlockCount">
        <number>0</number>
+      </property>
+      <property name="placeholderText">
+       <string>选中消息查看详细内容</string>
       </property>
      </widget>
     </widget>

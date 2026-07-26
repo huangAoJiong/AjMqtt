@@ -81,12 +81,14 @@ void SubscribeWidget::addSubscribedTopic(const QString &topic, int qos)
     plan.qos = qBound(0, qos, 2);
     m_plans[normalized] = plan;
     if (!m_topicCounts.contains(normalized)) m_topicCounts[normalized] = 0;
+    cacheCurrentTopicCounts();
     addOrUpdateRow(plan);
     savePlans();
 }
 
 void SubscribeWidget::resetSubscriptions(const QStringList &topics, int qos)
 {
+    cacheCurrentTopicCounts();
     m_plans.clear();
     m_topicCounts.clear();
     m_ui->subscribedList->clear();
@@ -109,6 +111,35 @@ void SubscribeWidget::resetSubscriptions(const QStringList &topics, int qos)
     }
 
     savePlans();
+    cacheCurrentTopicCounts();
+}
+
+void SubscribeWidget::mergeDefaultSubscriptions(const QStringList &topics, int qos)
+{
+    bool changed = false;
+    for (const QString &topic : topics)
+    {
+        const QString normalized = topic.trimmed();
+        if (normalized.isEmpty() || !QMqttTopicFilter(normalized).isValid() || m_plans.contains(normalized))
+        {
+            continue;
+        }
+
+        SubscriptionPlan plan;
+        plan.topic = normalized;
+        plan.qos = qBound(0, qos, 2);
+        plan.paused = false;
+        m_plans.insert(normalized, plan);
+        m_topicCounts.insert(normalized, 0);
+        addOrUpdateRow(plan);
+        changed = true;
+    }
+
+    if (changed)
+    {
+        cacheCurrentTopicCounts();
+        savePlans();
+    }
 }
 
 void SubscribeWidget::clearSubscriptions()
@@ -116,6 +147,7 @@ void SubscribeWidget::clearSubscriptions()
     m_plans.clear();
     m_topicCounts.clear();
     m_ui->subscribedList->clear();
+    cacheCurrentTopicCounts();
     savePlans();
 }
 
@@ -126,7 +158,11 @@ void SubscribeWidget::sltUpdateConnectionNames(const QStringList &names) { m_ui-
 void SubscribeWidget::setConnectionName(const QString &name)
 {
     if (m_connectionName == name) return;
-    if (!m_connectionName.isEmpty()) savePlans();
+    if (!m_connectionName.isEmpty())
+    {
+        cacheCurrentTopicCounts();
+        savePlans();
+    }
     m_connectionName = name;
     m_ui->messageLogWidget->sltSetConnectionScope(name);
     m_plans.clear();
@@ -156,6 +192,7 @@ void SubscribeWidget::sltUnsubscribeClicked()
     if (topic.isEmpty()) return;
     m_plans.remove(topic);
     m_topicCounts.remove(topic);
+    cacheCurrentTopicCounts();
     delete m_ui->subscribedList->takeTopLevelItem(m_ui->subscribedList->indexOfTopLevelItem(item));
     savePlans();
     emit sigUnsubscribeRequested(topic);
@@ -266,6 +303,7 @@ void SubscribeWidget::sltStoreRecordAdded(const MessageRecord &record)
         if (QMqttTopicFilter(it.key()).match(QMqttTopicName(record.m_topic)))
         {
             ++m_topicCounts[it.key()];
+            cacheCurrentTopicCounts();
             updateTopicCountDisplay(it.key());
         }
     }
@@ -288,12 +326,23 @@ void SubscribeWidget::updateTopicCountDisplay(const QString &topic)
 void SubscribeWidget::resetAllTopicCounts()
 {
     for (auto it = m_topicCounts.begin(); it != m_topicCounts.end(); ++it) it.value() = 0;
+    cacheCurrentTopicCounts();
     for (const auto &plan : m_plans) addOrUpdateRow(plan);
+}
+
+void SubscribeWidget::cacheCurrentTopicCounts()
+{
+    if (m_connectionName.isEmpty())
+    {
+        return;
+    }
+    m_topicCountsByConnection[m_connectionName] = m_topicCounts;
 }
 
 void SubscribeWidget::loadPlans()
 {
     if (m_connectionName.isEmpty()) return;
+    const QHash<QString, int> cachedCounts = m_topicCountsByConnection.value(m_connectionName);
     QSettings s(ConfigConstants::kOrgName, ConfigConstants::kAppName);
     const QString key = QStringLiteral("workspaces/%1/subscriptions")
         .arg(QString::fromLatin1(QUrl::toPercentEncoding(m_connectionName)));
@@ -309,7 +358,7 @@ void SubscribeWidget::loadPlans()
         if (!plan.topic.isEmpty() && QMqttTopicFilter(plan.topic).isValid())
         {
             m_plans[plan.topic] = plan;
-            m_topicCounts[plan.topic] = 0;
+            m_topicCounts[plan.topic] = cachedCounts.value(plan.topic, 0);
             addOrUpdateRow(plan);
         }
     }

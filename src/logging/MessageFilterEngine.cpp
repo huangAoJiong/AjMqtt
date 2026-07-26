@@ -35,8 +35,14 @@ bool MessageFilterEngine::matches(
     const bool topicOk = rule.m_topicFilter.isEmpty()
                          || topicMatches(record.m_topic, rule.m_topicFilter);
 
+    const QString payloadUtf8 = QString::fromUtf8(record.m_payload);
+    const QString payloadLocal = QString::fromLocal8Bit(record.m_payload);
     const bool keywordOk = rule.m_keyword.isEmpty()
-                           || record.m_displayText.contains(rule.m_keyword, Qt::CaseInsensitive);
+                           || record.m_displayText.contains(rule.m_keyword, Qt::CaseInsensitive)
+                           || payloadUtf8.contains(rule.m_keyword, Qt::CaseInsensitive)
+                           || payloadLocal.contains(rule.m_keyword, Qt::CaseInsensitive)
+                           || record.m_topic.contains(rule.m_keyword, Qt::CaseInsensitive)
+                           || record.m_connectionName.contains(rule.m_keyword, Qt::CaseInsensitive);
 
     const bool connectionOk = rule.m_connectionName.isEmpty()
                               || record.m_connectionName == rule.m_connectionName;

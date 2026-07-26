@@ -101,6 +101,8 @@ private slots:
     // 表格当前行变化后更新详情区。
     void sltTableSelectionChanged();
 
+    void sltExportMessages();
+
 private:
     // 初始化表格模型。
     void setupModel();
@@ -121,6 +123,12 @@ private:
     FilterRule effectiveRule() const;
 
     // 消息存储对象。
+    QList<MessageRecord> exportableRecords() const;
+
+    QString formatPayloadForDisplay(const QString &payload) const;
+
+    bool exportCsvFile(const QString &filePath, const QList<MessageRecord> &records) const;
+
     MessageStore *m_messageStore;
 
     // 消息过滤引擎。

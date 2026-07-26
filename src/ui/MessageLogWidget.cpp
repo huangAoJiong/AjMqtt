@@ -17,6 +17,14 @@
 #include <QTextCursor>
 #include <QTextCharFormat>
 #include <QColor>
+#include <QComboBox>
+#include <QDir>
+#include <QFile>
+#include <QFileDialog>
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QRegExp>
+#include <QTextStream>
 
 MessageLogWidget::MessageLogWidget(QWidget *parent)
     : QWidget(parent)
@@ -35,6 +43,11 @@ MessageLogWidget::MessageLogWidget(QWidget *parent)
             this, &MessageLogWidget::sltFilterChanged);
     connect(m_ui->clearMessagesButton, &QPushButton::clicked,
             this, &MessageLogWidget::sltClearMessages);
+//    QPushButton *exportMessagesButton = new QPushButton(QStringLiteral("导出 CSV"), this);
+//    exportMessagesButton->setObjectName(QStringLiteral("exportMessagesButton"));
+//    m_ui->toolLayout->insertWidget(2, exportMessagesButton);
+    connect(m_ui->exportMessagesButton, &QPushButton::clicked,
+            this, &MessageLogWidget::sltExportMessages);
     connect(m_messageStore, &MessageStore::sigRecordAdded,
             this, &MessageLogWidget::sltStoreRecordAdded);
     connect(m_messageStore, &MessageStore::sigCleared,
@@ -58,10 +71,19 @@ MessageLogWidget::MessageLogWidget(QWidget *parent)
     m_ui->tableDetailSplitter->setStretchFactor(1, 4);
     m_ui->tableDetailSplitter->setSizes({100, 400});
 
-    // JSON 格式化开关。
-    connect(m_ui->jsonFormatButton, &QPushButton::toggled, this, [this](bool checked)
+    connect(m_ui->payloadDisplayFormatCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, [this](int)
     {
-        m_jsonFormatEnabled = checked;
+        if (m_autoScrollEnabled)
+        {
+            const int rowCount = m_model->rowCount();
+            if (rowCount > 0)
+            {
+                const QString payload = m_model->item(rowCount - 1, 2)->text();
+                showPayload(formatPayloadForDisplay(payload));
+            }
+            return;
+        }
         sltTableSelectionChanged();
     });
 
@@ -70,8 +92,8 @@ MessageLogWidget::MessageLogWidget(QWidget *parent)
     {
         m_autoScrollEnabled = checked;
         m_ui->autoScrollButton->setText(checked
-            ? QStringLiteral("实时模式")
-            : QStringLiteral("手动模式"));
+            ? QStringLiteral("切为手动")
+            : QStringLiteral("切为自动"));
         if (checked)
         {
                 // 切换到自动滚动时显示最新消息的负载。
@@ -79,16 +101,7 @@ MessageLogWidget::MessageLogWidget(QWidget *parent)
             if (rowCount > 0)
             {
                 QString payload = m_model->item(rowCount - 1, 2)->text();
-                if (m_jsonFormatEnabled)
-                {
-                    QJsonParseError error;
-                    QJsonDocument doc = QJsonDocument::fromJson(payload.toUtf8(), &error);
-                    if (error.error == QJsonParseError::NoError && !doc.isNull())
-                    {
-                        payload = QString::fromUtf8(doc.toJson(QJsonDocument::Indented));
-                    }
-                }
-                showPayload(payload);
+                showPayload(formatPayloadForDisplay(payload));
             }
             m_ui->messageTableView->scrollToBottom();
         }
@@ -154,6 +167,78 @@ void MessageLogWidget::sltStoreCleared()
     m_flushTimer->stop();
     m_model->removeRows(0, m_model->rowCount());
     m_ui->messageDetail->clear();
+}
+
+void MessageLogWidget::sltExportMessages()
+{
+    const QList<MessageRecord> records = exportableRecords();
+    if (records.isEmpty())
+    {
+        QMessageBox::information(this, QStringLiteral("导出 CSV"), QStringLiteral("当前连接没有可导出的接收消息。"));
+        return;
+    }
+
+    const QStringList modes{QStringLiteral("保存成一个文件"), QStringLiteral("按照主题保存")};
+    bool ok = false;
+    const QString mode = QInputDialog::getItem(this, QStringLiteral("导出 CSV"),
+                                               QStringLiteral("保存方式："), modes, 0, false, &ok);
+    if (!ok)
+    {
+        return;
+    }
+
+    if (mode == modes.first())
+    {
+        QString filePath = QFileDialog::getSaveFileName(this, QStringLiteral("导出消息"),
+                                                        QStringLiteral("mqtt_messages.csv"),
+                                                        QStringLiteral("CSV 文件 (*.csv)"));
+        if (filePath.isEmpty())
+        {
+            return;
+        }
+        if (!filePath.endsWith(QStringLiteral(".csv"), Qt::CaseInsensitive))
+        {
+            filePath += QStringLiteral(".csv");
+        }
+        if (!exportCsvFile(filePath, records))
+        {
+            QMessageBox::warning(this, QStringLiteral("导出 CSV"), QStringLiteral("写入文件失败：%1").arg(filePath));
+        }
+        return;
+    }
+
+    const QString dirPath = QFileDialog::getExistingDirectory(this, QStringLiteral("选择导出目录"));
+    if (dirPath.isEmpty())
+    {
+        return;
+    }
+
+    QHash<QString, QList<MessageRecord>> byTopic;
+    for (const auto &record : records)
+    {
+        byTopic[record.m_topic].append(record);
+    }
+
+    int failed = 0;
+    QDir dir(dirPath);
+    for (auto it = byTopic.cbegin(); it != byTopic.cend(); ++it)
+    {
+        QString fileName = it.key();
+        fileName.replace(QRegExp(QStringLiteral("[\\\\/:*?\"<>|]")), QStringLiteral("_"));
+        if (fileName.isEmpty())
+        {
+            fileName = QStringLiteral("topic");
+        }
+        if (!exportCsvFile(dir.filePath(fileName + QStringLiteral(".csv")), it.value()))
+        {
+            ++failed;
+        }
+    }
+
+    if (failed > 0)
+    {
+        QMessageBox::warning(this, QStringLiteral("导出 CSV"), QStringLiteral("有 %1 个主题文件写入失败。").arg(failed));
+    }
 }
 
 void MessageLogWidget::sltFlushPendingRecords()
@@ -293,17 +378,7 @@ void MessageLogWidget::appendRecords(const QList<MessageRecord> &records)
 
         // 自动在详情区显示最新消息的负载。
         const MessageRecord &last = records.last();
-        QString payload = last.m_displayText;
-        if (m_jsonFormatEnabled)
-        {
-            QJsonParseError error;
-            QJsonDocument doc = QJsonDocument::fromJson(payload.toUtf8(), &error);
-            if (error.error == QJsonParseError::NoError && !doc.isNull())
-            {
-                payload = QString::fromUtf8(doc.toJson(QJsonDocument::Indented));
-            }
-        }
-        showPayload(payload);
+        showPayload(formatPayloadForDisplay(last.m_displayText));
     }
 }
 
@@ -325,19 +400,7 @@ void MessageLogWidget::sltTableSelectionChanged()
     int row = current.row();
     QString payload = m_model->item(row, 2) ? m_model->item(row, 2)->text() : QString();
 
-    if (m_jsonFormatEnabled)
-    {
-        // 尝试 JSON 格式化。
-        QJsonParseError error;
-        QJsonDocument doc = QJsonDocument::fromJson(payload.toUtf8(), &error);
-        if (error.error == QJsonParseError::NoError && !doc.isNull())
-        {
-            payload = QString::fromUtf8(doc.toJson(QJsonDocument::Indented));
-        }
-        // 非 JSON 内容保持原样显示。
-    }
-
-    showPayload(payload);
+    showPayload(formatPayloadForDisplay(payload));
 }
 
 void MessageLogWidget::showPayload(const QString &payload)
@@ -363,6 +426,29 @@ void MessageLogWidget::showPayload(const QString &payload)
     m_ui->messageDetail->setExtraSelections(selections);
 }
 
+QString MessageLogWidget::formatPayloadForDisplay(const QString &payload) const
+{
+    switch (m_ui->payloadDisplayFormatCombo->currentIndex())
+    {
+        case 1:
+        {
+            QJsonParseError error;
+            const QJsonDocument doc = QJsonDocument::fromJson(payload.toUtf8(), &error);
+            if (error.error == QJsonParseError::NoError && !doc.isNull())
+            {
+                return QString::fromUtf8(doc.toJson(QJsonDocument::Indented));
+            }
+            return payload;
+        }
+        case 2:
+            return QString::fromLatin1(payload.toUtf8().toHex(' ')).toUpper();
+        case 3:
+            return QString::fromLatin1(payload.toUtf8().toBase64());
+        default:
+            return payload;
+    }
+}
+
 FilterRule MessageLogWidget::effectiveRule() const
 {
     FilterRule rule = m_currentRule;
@@ -374,5 +460,52 @@ FilterRule MessageLogWidget::effectiveRule() const
     return rule;
 }
 
+QList<MessageRecord> MessageLogWidget::exportableRecords() const
+{
+    QList<MessageRecord> records;
+    for (const auto &record : m_messageStore->allRecords())
+    {
+        if (record.m_direction != MessageRecord::Direction::Received)
+        {
+            continue;
+        }
+        if (!m_connectionScope.isEmpty() && record.m_connectionName != m_connectionScope)
+        {
+            continue;
+        }
+        records.append(record);
+    }
+    return records;
+}
 
+bool MessageLogWidget::exportCsvFile(const QString &filePath, const QList<MessageRecord> &records) const
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
+    {
+        return false;
+    }
+
+    auto csv = [](QString value)
+    {
+        value.replace(QStringLiteral("\""), QStringLiteral("\"\""));
+        return QStringLiteral("\"%1\"").arg(value);
+    };
+
+    QTextStream out(&file);
+    out.setCodec("UTF-8");
+    out << QString::fromUtf8("\xEF\xBB\xBF");
+    out << "timestamp,connection,topic,qos,retain,payload\n";
+    for (const auto &record : records)
+    {
+        out << csv(record.m_timestamp.toString(QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")))
+            << ',' << csv(record.m_connectionName)
+            << ',' << csv(record.m_topic)
+            << ',' << record.m_qos
+            << ',' << (record.m_retain ? QStringLiteral("true") : QStringLiteral("false"))
+            << ',' << csv(record.m_displayText)
+            << '\n';
+    }
+    return true;
+}
 

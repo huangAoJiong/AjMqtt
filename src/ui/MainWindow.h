@@ -99,6 +99,9 @@ private slots:
     // 根据当前连接状态更新界面可用状态。
     void updateUIState();
 
+    void sltBtnLinkHide();
+    void sltBtnLinkShow();
+
 private:
     // 建立主窗口内部信号槽连接。
     void setupConnections();
@@ -169,6 +172,7 @@ private:
 
     // 底部状态栏当前连接名称标签。
     QLabel *m_connectionNameLabel;
+    int m_leftPanelLastWidth = 250;
 };
 
 #endif // MAINWINDOW_H

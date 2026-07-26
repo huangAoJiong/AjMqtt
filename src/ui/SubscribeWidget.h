@@ -86,6 +86,8 @@ public:
      */
     void resetSubscriptions(const QStringList &topics, int qos = 0);
 
+    void mergeDefaultSubscriptions(const QStringList &topics, int qos = 0);
+
     /**
      * @brief 清空当前订阅列表。
      */
@@ -177,6 +179,9 @@ private:
     // 重置所有主题接收计数。
     void resetAllTopicCounts();
 
+    // 缓存当前连接的主题计数。
+    void cacheCurrentTopicCounts();
+
     // 加载当前连接的订阅计划。
     void loadPlans();
 
@@ -194,6 +199,9 @@ private:
 
     // 当前主题接收计数。
     QHash<QString, int> m_topicCounts;
+
+    // 按连接缓存主题接收计数，避免切换连接后计数显示归零。
+    QHash<QString, QHash<QString, int>> m_topicCountsByConnection;
 
     // 当前连接名称。
     QString m_connectionName;

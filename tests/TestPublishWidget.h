@@ -34,6 +34,8 @@ private slots:
      */
     void testTimedPublishContinuesAfterConnectionSwitch();
 
+    void testMultipleConnectionsKeepIndependentTimedPublish();
+
     /**
      * @brief 点击保存按钮应新增已保存发布配置。
      */

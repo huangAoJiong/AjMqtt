@@ -1,6 +1,7 @@
 #ifndef PUBLISHWIDGET_H
 #define PUBLISHWIDGET_H
 
+#include <QHash>
 #include <QWidget>
 #include <QList>
 
@@ -94,6 +95,8 @@ private:
     // 判断锁定的定时发布目标是否包含当前连接。
     bool timedPublishTargetsCurrentConnection() const;
 
+    void stopTimedPublishForConnection(const QString &connectionName);
+
     // 从界面收集发布请求参数。
     bool collectPublishRequest(QString *topic, QByteArray *payload, int *qos, bool *retain) const;
 
@@ -123,12 +126,20 @@ private:
         QString payload;
     };
 
+    struct TimedPublishTask
+    {
+        QTimer *timer = nullptr;
+        QString topic;
+        QByteArray payload;
+        int qos = 0;
+        bool retain = false;
+        int remaining = 0;
+    };
+
     // 发布面板界面对象。
     Ui::PublishWidget *m_ui;
 
     // 定时发布计时器。
-    QTimer *m_timedPublishTimer;
-
     // 已保存发布配置列表。
     QList<SavedTopic> m_savedTopics;
 
@@ -139,6 +150,8 @@ private:
     QString m_currentConnection;
 
     // 定时发布开始时锁定的目标连接。
+    QHash<QString, TimedPublishTask> m_timedPublishTasks;
+
     QStringList m_lockedTimedTargets;
 
     // 定时发布开始时锁定的主题。

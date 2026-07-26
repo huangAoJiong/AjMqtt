@@ -1,5 +1,7 @@
 ﻿#include "TestMessageLogWidget.h"
 
+#include <QComboBox>
+#include <QPlainTextEdit>
 #include <QTableView>
 #include <QtTest/QtTest>
 
@@ -72,6 +74,38 @@ void TestMessageLogWidget::testConnectionScopeFiltersSharedStore()
     QCOMPARE(widget.messageStore()->count(), 2);
     QCOMPARE(tableView->model()->rowCount(), 1);
     QCOMPARE(tableView->model()->index(0, 1).data().toString(), QStringLiteral("sensor/two"));
+}
+
+void TestMessageLogWidget::testPayloadDisplayFormatComboUpdatesDetail()
+{
+    MessageLogWidget widget;
+    widget.show();
+
+    widget.sltAddMessage(MessageRecord(
+        QStringLiteral("连接1"),
+        QStringLiteral("sensor/json"),
+        MessageRecord::Direction::Received,
+        QByteArrayLiteral("{\"value\":1}")
+    ));
+
+    QTest::qWait(120);
+
+    auto *formatCombo = widget.findChild<QComboBox *>(QStringLiteral("payloadDisplayFormatCombo"));
+    auto *detail = widget.findChild<QPlainTextEdit *>(QStringLiteral("messageDetail"));
+    QVERIFY(formatCombo != nullptr);
+    QVERIFY(detail != nullptr);
+
+    QCOMPARE(detail->toPlainText(), QStringLiteral("{\"value\":1}"));
+
+    formatCombo->setCurrentText(QStringLiteral("JSON"));
+    QVERIFY(detail->toPlainText().contains(QStringLiteral("\n")));
+    QVERIFY(detail->toPlainText().contains(QStringLiteral("\"value\"")));
+
+    formatCombo->setCurrentText(QStringLiteral("HEX"));
+    QCOMPARE(detail->toPlainText(), QStringLiteral("7B 22 76 61 6C 75 65 22 3A 31 7D"));
+
+    formatCombo->setCurrentText(QStringLiteral("Base64"));
+    QCOMPARE(detail->toPlainText(), QStringLiteral("eyJ2YWx1ZSI6MX0="));
 }
 
 

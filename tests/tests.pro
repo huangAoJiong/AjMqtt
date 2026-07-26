@@ -18,7 +18,8 @@ SOURCES += \
     TestProfileStore.cpp \
     TestMqttSessionAdapter.cpp \
     TestMessageLogWidget.cpp \
-    TestPublishWidget.cpp
+    TestPublishWidget.cpp \
+    TestSubscribeWidget.cpp
 
 # ── 被测试的源文件（测试需要链接的实际实现） ────────────────────────
 SOURCES += \
@@ -31,10 +32,14 @@ SOURCES += \
     ../src/services/MqttWorker.cpp \
     ../src/ui/MessageLogWidget.cpp \
     ../src/ui/PublishWidget.cpp \
+    ../src/ui/SaveSubTopicDlg.cpp \
+    ../src/ui/SubscribeWidget.cpp \
     ../src/ui/FilterWidget.cpp
 
 FORMS += \
     ../src/ui/publishwidget.ui \
+    ../src/ui/SaveSubTopicDlg.ui \
+    ../src/ui/subscribewidget.ui \
     ../src/ui/filterwidget.ui \
     ../src/ui/messagelogwidget.ui
 
@@ -44,6 +49,7 @@ HEADERS += \
     TestMqttSessionAdapter.h \
     TestMessageLogWidget.h \
     TestPublishWidget.h \
+    TestSubscribeWidget.h \
     ../src/domain/IMqttSessionAdapter.h \
     ../src/config/ConnectionProfileStore.h \
     ../src/logging/MessageStore.h \
@@ -51,4 +57,6 @@ HEADERS += \
     ../src/services/MqttWorker.h \
     ../src/ui/MessageLogWidget.h \
     ../src/ui/PublishWidget.h \
+    ../src/ui/SaveSubTopicDlg.h \
+    ../src/ui/SubscribeWidget.h \
     ../src/ui/FilterWidget.h

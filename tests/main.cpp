@@ -7,6 +7,7 @@
 #include "TestMqttSessionAdapter.h"
 #include "TestMessageLogWidget.h"
 #include "TestPublishWidget.h"
+#include "TestSubscribeWidget.h"
 
 /**
  * @brief 测试入口。
@@ -51,6 +52,9 @@ int main(int argc, char *argv[])
 
     TestPublishWidget publishTest;
     result |= runTest(&publishTest, QStringLiteral("TestPublishWidget"));
+
+    TestSubscribeWidget subscribeTest;
+    result |= runTest(&subscribeTest, QStringLiteral("TestSubscribeWidget"));
 
     return result;
 }
