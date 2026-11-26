@@ -31,6 +31,9 @@ inline const QString kWindowGeometry = QStringLiteral("windowGeometry");
 
 // 主题相关键。
 inline const QString kThemeKey = QStringLiteral("theme");
+inline const QString kSaveLogEnabled = QStringLiteral("saveLogEnabled");
+inline const QString kLogFileMaxSizeMb = QStringLiteral("logFileMaxSizeMb");
+inline const QString kLogFileBackupCount = QStringLiteral("logFileBackupCount");
 
 } // namespace ConfigConstants
 

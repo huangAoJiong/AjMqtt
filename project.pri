@@ -2,7 +2,7 @@
 PROJECT_PRI_INCLUDED = 1
 
 # 定义项目版本号
-VERSION = 1.0.0.0
+VERSION = 4.1.0.0
 
 DEFINES += LVC_TEST
 

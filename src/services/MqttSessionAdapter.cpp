@@ -2,8 +2,8 @@
 #include "services/MqttWorker.h"
 
 #include <QThread>
-#include <QMqttTopicFilter>
-#include <QMqttTopicName>
+#include "QMqttTopicFilter"
+#include "QMqttTopicName"
 
 #include <algorithm>
 

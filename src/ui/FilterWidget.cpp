@@ -3,7 +3,7 @@
 #include <QDateTime>
 #include <QPushButton>
 
-#include "ui_filterwidget.h"
+#include "ui_FilterWidget.h"
 
 FilterWidget::FilterWidget(QWidget *parent)
     : QWidget(parent)
@@ -135,6 +135,5 @@ void FilterWidget::setFilter(const FilterRule &rule)
     // 瑙﹀彂杩囨护
     emit sigFilterChanged(currentRule());
 }
-
 
 

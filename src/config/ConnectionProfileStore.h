@@ -51,6 +51,14 @@ public:
     bool saveProfile(const ConnectionProfile &profile);
 
     /**
+     * @brief 更新已存在的连接配置，可同时修改其名称。
+     * @param originalName 当前配置名称。
+     * @param profile 更新后的配置。
+     * @return 更新成功时返回 true；原配置不存在或新名称冲突时返回 false。
+     */
+    bool updateProfile(const QString &originalName, const ConnectionProfile &profile);
+
+    /**
      * @brief 删除指定名称的连接配置。
      *
      * @param name 连接配置名称。

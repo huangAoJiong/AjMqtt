@@ -1,9 +1,9 @@
 ﻿#include "services/MqttWorker.h"
 
-#include <QMqttClient>
-#include <QMqttSubscription>
-#include <QMqttTopicFilter>
-#include <QMqttTopicName>
+#include "QMqttClient"
+#include "QMqttSubscription"
+#include "QMqttTopicFilter"
+#include "QMqttTopicName"
 
 MqttWorker::MqttWorker(QObject *parent)
     : QObject(parent)

@@ -118,26 +118,17 @@
               <number>0</number>
              </property>
              <item>
-              <widget class="QLabel" name="leftBrandIcon">
-               <property name="minimumSize">
+              <spacer name="horizontalSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
                 <size>
-                 <width>28</width>
-                 <height>28</height>
+                 <width>40</width>
+                 <height>20</height>
                 </size>
                </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="text">
-                <string>⌁</string>
-               </property>
-               <property name="alignment">
-                <set>Qt::AlignCenter</set>
-               </property>
-              </widget>
+              </spacer>
              </item>
              <item>
               <widget class="QLabel" name="leftBrandTitle">
@@ -148,19 +139,6 @@
              </item>
             </layout>
            </widget>
-          </item>
-          <item>
-           <spacer name="horizontalSpacer">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
           </item>
           <item>
            <widget class="QPushButton" name="btnLinkHide">
@@ -287,13 +265,17 @@
     <property name="title">
      <string>主题</string>
     </property>
-    <addaction name="actionThemeNormal"/>
-    <addaction name="actionThemeDay"/>
-    <addaction name="actionThemeNight"/>
+   </widget>
+   <widget class="QMenu" name="menu">
+    <property name="title">
+     <string>工具</string>
+    </property>
+    <addaction name="actionSaveLog"/>
    </widget>
    <addaction name="menuFile"/>
-   <addaction name="menuHelp"/>
    <addaction name="menuTheme"/>
+   <addaction name="menu"/>
+   <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionExit">
@@ -309,31 +291,12 @@
     <string>关于</string>
    </property>
   </action>
-  <action name="actionThemeNormal">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="checked">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>普通模式</string>
-   </property>
-  </action>
-  <action name="actionThemeDay">
+  <action name="actionSaveLog">
    <property name="checkable">
     <bool>true</bool>
    </property>
    <property name="text">
-    <string>白天模式</string>
-   </property>
-  </action>
-  <action name="actionThemeNight">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>黑夜模式</string>
+    <string>保存日志</string>
    </property>
   </action>
  </widget>

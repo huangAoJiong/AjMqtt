@@ -1,5 +1,5 @@
 ﻿#include "ui/PublishWidget.h"
-#include "ui_publishwidget.h"
+#include "ui_PublishWidget.h"
 #include "SaveSubTopicDlg.h"
 
 #include <QLineEdit>
@@ -16,6 +16,10 @@
 #include <QUrl>
 #include <QJsonParseError>
 #include <QRegularExpression>
+#include <QFont>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QWidget>
 
 #include "config/ConfigConstants.h"
 
@@ -27,6 +31,7 @@ PublishWidget::PublishWidget(QWidget *parent)
 
     connect(m_ui->publishButton, &QPushButton::clicked, this, &PublishWidget::sltPublishClicked);
     connect(m_ui->topicInput, &QLineEdit::returnPressed, this, &PublishWidget::sltPublishClicked);
+    connect(m_ui->topicInput, &QLineEdit::textChanged, this, [this]() { syncTimedPublishButtonState(); });
     connect(m_ui->timedPublishButton, &QPushButton::toggled, this, &PublishWidget::sltTimedPublishToggled);
     connect(m_ui->timedIntervalSpinBox, QOverload<int>::of(&QSpinBox::valueChanged), this, &PublishWidget::sltTimedIntervalChanged);
 
@@ -53,13 +58,13 @@ void PublishWidget::sltStopTimedPublishing()
 {
     if (m_currentConnection.isEmpty())
     {
-        const auto connections = m_timedPublishTasks.keys();
-        for (const QString &connection : connections)
-            stopTimedPublishForConnection(connection);
+        const auto keys = m_timedPublishTasks.keys();
+        for (const QString &key : keys)
+            stopTimedPublishTask(key);
     }
     else
     {
-        stopTimedPublishForConnection(m_currentConnection);
+        stopTimedPublishTasksForConnection(m_currentConnection);
     }
     if (m_ui->timedPublishButton->isChecked())
     {
@@ -92,7 +97,11 @@ void PublishWidget::sltPublishClicked()
     QString topic; QByteArray payload; int qos = 0; bool retain = false;
     if (!collectPublishRequest(&topic, &payload, &qos, &retain)) return;
     const QStringList targets = selectedTargets();
-    if (!targets.isEmpty()) emit sigPublishRequested(targets, topic, payload, qos, retain);
+    if (!targets.isEmpty())
+    {
+        emit sigPublishRequested(targets, topic, payload, qos, retain);
+        emit sigPublishLogRequested(targets, topic, payload, qos, retain, 1, 0, false);
+    }
 }
 
 void PublishWidget::sltTimedPublishToggled(bool checked)
@@ -113,32 +122,40 @@ void PublishWidget::sltTimedPublishToggled(bool checked)
             updateTimedPublishButtonText();
             return;
         }
-        TimedPublishTask task = m_timedPublishTasks.value(m_currentConnection);
+        const QString savedName = currentSavedTopicName();
+        const QString taskKey = timedPublishTaskKey(m_currentConnection, savedName, topic);
+        TimedPublishTask task = m_timedPublishTasks.value(taskKey);
         if (!task.timer)
         {
             task.timer = new QTimer(this);
             task.timer->setSingleShot(false);
             connect(task.timer, &QTimer::timeout, this, &PublishWidget::sltTimedPublishTimeout);
         }
+        task.connectionName = m_currentConnection;
+        task.savedName = savedName;
         task.topic = topic;
         task.payload = payload;
         task.qos = qos;
         task.retain = retain;
         task.remaining = m_ui->sendCountSpinBox->value();
         task.timer->start(m_ui->timedIntervalSpinBox->value());
-        m_timedPublishTasks.insert(m_currentConnection, task);
+        m_timedPublishTasks.insert(taskKey, task);
+        updateSavedTopicTimedStates();
+        emit sigPublishLogRequested(targets, topic, payload, qos, retain,
+                                    task.remaining, m_ui->timedIntervalSpinBox->value(), true);
     }
     else
     {
-        if (timedPublishTargetsCurrentConnection())
-            stopTimedPublishForConnection(m_currentConnection);
+        const QString taskKey = currentTimedPublishTaskKey();
+        if (isTimedPublishTaskActive(taskKey))
+            stopTimedPublishTask(taskKey);
     }
     syncTimedPublishButtonState();
 }
 
 void PublishWidget::sltTimedIntervalChanged(int value)
 {
-    auto it = m_timedPublishTasks.find(m_currentConnection);
+    auto it = m_timedPublishTasks.find(currentTimedPublishTaskKey());
     if (it != m_timedPublishTasks.end() && it.value().timer && it.value().timer->isActive())
         it.value().timer->start(value);
 }
@@ -152,12 +169,12 @@ void PublishWidget::sltTimedPublishTimeout()
         TimedPublishTask &task = it.value();
         if (task.timer != timer) continue;
 
-        emit sigPublishRequested(QStringList{it.key()}, task.topic, task.payload,
+        emit sigPublishRequested(QStringList{task.connectionName}, task.topic, task.payload,
                                  task.qos, task.retain);
         if (task.remaining > 0 && --task.remaining == 0)
         {
-            const QString connection = it.key();
-            stopTimedPublishForConnection(connection);
+            const QString taskKey = it.key();
+            stopTimedPublishTask(taskKey);
             syncTimedPublishButtonState();
         }
         return;
@@ -187,15 +204,56 @@ void PublishWidget::syncTimedPublishButtonState()
 
 bool PublishWidget::timedPublishTargetsCurrentConnection() const
 {
-    const auto it = m_timedPublishTasks.constFind(m_currentConnection);
+    return isTimedPublishTaskActive(currentTimedPublishTaskKey());
+}
+
+QString PublishWidget::timedPublishTaskKey(const QString &connectionName, const QString &savedName, const QString &topic) const
+{
+    if (connectionName.isEmpty() || topic.trimmed().isEmpty())
+    {
+        return QString();
+    }
+
+    const QString identity = savedName.trimmed().isEmpty()
+        ? QStringLiteral("topic:%1").arg(topic.trimmed())
+        : QStringLiteral("saved:%1").arg(savedName.trimmed());
+    return QStringLiteral("%1\n%2").arg(connectionName, identity);
+}
+
+QString PublishWidget::currentTimedPublishTaskKey() const
+{
+    return timedPublishTaskKey(m_currentConnection, currentSavedTopicName(), m_ui->topicInput->text());
+}
+
+QString PublishWidget::currentSavedTopicName() const
+{
+    const int row = m_ui->savedTopicsList->currentRow();
+    if (row < 0 || row >= m_savedTopics.size())
+    {
+        return QString();
+    }
+
+    const SavedTopic &savedTopic = m_savedTopics.at(row);
+    if (savedTopic.topic.trimmed() != m_ui->topicInput->text().trimmed()
+        || savedTopic.payload != m_ui->payloadEditor->toPlainText())
+    {
+        return QString();
+    }
+
+    return savedTopic.name;
+}
+
+bool PublishWidget::isTimedPublishTaskActive(const QString &taskKey) const
+{
+    const auto it = m_timedPublishTasks.constFind(taskKey);
     return it != m_timedPublishTasks.constEnd()
         && it.value().timer
         && it.value().timer->isActive();
 }
 
-void PublishWidget::stopTimedPublishForConnection(const QString &connectionName)
+void PublishWidget::stopTimedPublishTask(const QString &taskKey)
 {
-    auto it = m_timedPublishTasks.find(connectionName);
+    auto it = m_timedPublishTasks.find(taskKey);
     if (it == m_timedPublishTasks.end())
         return;
     if (it.value().timer)
@@ -204,6 +262,47 @@ void PublishWidget::stopTimedPublishForConnection(const QString &connectionName)
         it.value().timer->deleteLater();
     }
     m_timedPublishTasks.erase(it);
+    updateSavedTopicTimedStates();
+}
+
+void PublishWidget::stopTimedPublishTasksForConnection(const QString &connectionName)
+{
+    const auto keys = m_timedPublishTasks.keys();
+    for (const QString &key : keys)
+    {
+        const auto it = m_timedPublishTasks.constFind(key);
+        if (it != m_timedPublishTasks.constEnd() && it.value().connectionName == connectionName)
+        {
+            stopTimedPublishTask(key);
+        }
+    }
+}
+
+void PublishWidget::updateSavedTopicTimedStates()
+{
+    for (int i = 0; i < m_ui->savedTopicsList->count() && i < m_savedTopics.size(); ++i)
+    {
+        QListWidgetItem *item = m_ui->savedTopicsList->item(i);
+        if (!item)
+        {
+            continue;
+        }
+
+        const SavedTopic &savedTopic = m_savedTopics.at(i);
+        const bool active = isTimedPublishTaskActive(timedPublishTaskKey(m_currentConnection, savedTopic.name, savedTopic.topic));
+        QLabel *nameLabel = m_ui->savedTopicsList->itemWidget(item)
+            ? m_ui->savedTopicsList->itemWidget(item)->findChild<QLabel *>(QStringLiteral("savedTopicName"))
+            : nullptr;
+        if (nameLabel)
+        {
+            nameLabel->setText(active
+                ? QStringLiteral("● %1").arg(savedTopic.name)
+                : savedTopic.name);
+        }
+        QFont font = item->font();
+        font.setBold(active);
+        item->setFont(font);
+    }
 }
 
 bool PublishWidget::collectPublishRequest(QString *topic, QByteArray *payload, int *qos, bool *retain) const
@@ -252,9 +351,10 @@ void PublishWidget::sltSaveTopicClicked()
 
 
     SaveSubTopicDlg saveDlg;
-    if (m_ui->savedTopicsList->currentRow() != -1)
+    const int currentRow = m_ui->savedTopicsList->currentRow();
+    if (currentRow >= 0 && currentRow < m_savedTopics.size())
     {
-        saveDlg.setName(m_ui->savedTopicsList->currentItem()->text());
+        saveDlg.setName(m_savedTopics.at(currentRow).name);
     }
     if (!saveDlg.exec())
     {
@@ -272,6 +372,7 @@ void PublishWidget::sltSaveTopicClicked()
             s.topic = topic;
             s.payload = payload;
             saveSavedTopics();
+            rebuildSavedTopicsList();
             return;
         }
     }
@@ -281,8 +382,9 @@ void PublishWidget::sltSaveTopicClicked()
     if (name.length() > 30) name = name.left(30) + QStringLiteral("...");
 
     m_savedTopics.append({name, topic, payload});
-    m_ui->savedTopicsList->addItem(name);
+    rebuildSavedTopicsList();
     saveSavedTopics();
+    updateSavedTopicTimedStates();
 }
 
 void PublishWidget::sltDeleteSavedTopicClicked()
@@ -290,9 +392,11 @@ void PublishWidget::sltDeleteSavedTopicClicked()
     int row = m_ui->savedTopicsList->currentRow();
     if (row < 0 || row >= m_savedTopics.size()) return;
 
+    stopTimedPublishTask(timedPublishTaskKey(m_currentConnection, m_savedTopics.at(row).name, m_savedTopics.at(row).topic));
     delete m_ui->savedTopicsList->takeItem(row);
     m_savedTopics.removeAt(row);
     saveSavedTopics();
+    updateSavedTopicTimedStates();
 }
 
 void PublishWidget::sltSavedTopicSelected(QListWidgetItem *item)
@@ -303,6 +407,58 @@ void PublishWidget::sltSavedTopicSelected(QListWidgetItem *item)
     const SavedTopic &s = m_savedTopics.at(row);
     m_ui->topicInput->setText(s.topic);
     m_ui->payloadEditor->setPlainText(s.payload);
+    syncTimedPublishButtonState();
+}
+
+void PublishWidget::sltSendSavedTopic(int row)
+{
+    if (row < 0 || row >= m_savedTopics.size())
+    {
+        return;
+    }
+
+    const QStringList targets = selectedTargets();
+    if (targets.isEmpty())
+    {
+        return;
+    }
+
+    const SavedTopic &savedTopic = m_savedTopics.at(row);
+    const int qos = m_ui->publishQosCombo->currentIndex();
+    const bool retain = m_ui->retainCheck->isChecked();
+    const QByteArray payload = savedTopic.payload.toUtf8();
+    emit sigPublishRequested(targets, savedTopic.topic, payload, qos, retain);
+    emit sigPublishLogRequested(targets, savedTopic.topic, payload, qos, retain, 1, 0, false);
+}
+
+void PublishWidget::rebuildSavedTopicsList()
+{
+    m_ui->savedTopicsList->clear();
+    for (int row = 0; row < m_savedTopics.size(); ++row)
+    {
+        const SavedTopic &savedTopic = m_savedTopics.at(row);
+        auto *item = new QListWidgetItem(m_ui->savedTopicsList);
+        item->setSizeHint(QSize(100, 30));
+
+        auto *rowWidget = new QWidget(m_ui->savedTopicsList);
+        auto *rowLayout = new QHBoxLayout(rowWidget);
+        rowLayout->setContentsMargins(4, 0, 4, 0);
+        auto *nameLabel = new QLabel(savedTopic.name, rowWidget);
+        nameLabel->setObjectName(QStringLiteral("savedTopicName"));
+        nameLabel->setToolTip(savedTopic.topic);
+        nameLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
+        auto *sendButton = new QPushButton(QStringLiteral("发送"), rowWidget);
+        sendButton->setFixedWidth(48);
+        rowLayout->addWidget(nameLabel, 1);
+        rowLayout->addWidget(sendButton);
+        m_ui->savedTopicsList->setItemWidget(item, rowWidget);
+        connect(sendButton, &QPushButton::clicked, this, [this, row]()
+        {
+            m_ui->savedTopicsList->setCurrentRow(row);
+            sltSendSavedTopic(row);
+        });
+    }
+    updateSavedTopicTimedStates();
 }
 
 void PublishWidget::loadSavedTopics()
@@ -324,10 +480,10 @@ void PublishWidget::loadSavedTopics()
         if (!topic.isEmpty())
         {
             m_savedTopics.append({name.isEmpty() ? topic : name, topic, payload});
-            m_ui->savedTopicsList->addItem(name.isEmpty() ? topic : name);
         }
     }
     settings.endGroup();
+    rebuildSavedTopicsList();
 }
 
 void PublishWidget::saveSavedTopics()
@@ -397,7 +553,5 @@ void PublishWidget::loadWorkspace()
     m_ui->sendCountSpinBox->setValue(s.value(QStringLiteral("count"), 0).toInt());
     s.endGroup();
     loadSavedTopics();
+    syncTimedPublishButtonState();
 }
-
-
-

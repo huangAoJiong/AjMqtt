@@ -5,6 +5,7 @@
 #include "TestFilterEngine.h"
 #include "TestProfileStore.h"
 #include "TestMqttSessionAdapter.h"
+#include "TestBackgroundLogWriter.h"
 #include "TestMessageLogWidget.h"
 #include "TestPublishWidget.h"
 #include "TestSubscribeWidget.h"
@@ -46,6 +47,9 @@ int main(int argc, char *argv[])
 
     TestMqttSessionAdapter adapterTest;
     result |= runTest(&adapterTest, QStringLiteral("TestMqttSessionAdapter"));
+
+    TestBackgroundLogWriter backgroundLogWriterTest;
+    result |= runTest(&backgroundLogWriterTest, QStringLiteral("TestBackgroundLogWriter"));
 
     TestMessageLogWidget messageLogTest;
     result |= runTest(&messageLogTest, QStringLiteral("TestMessageLogWidget"));

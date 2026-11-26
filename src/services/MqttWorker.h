@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 #include <QByteArray>
-#include <QMqttClient>
+#include "QMqttClient"
 
 #include "domain/ConnectionProfile.h"
 #include "domain/MqttError.h"

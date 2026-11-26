@@ -1,5 +1,5 @@
 ﻿#include "ui/SubscribeWidget.h"
-#include "ui_subscribewidget.h"
+#include "ui_SubscribeWidget.h"
 
 #include <QComboBox>
 #include <QBrush>
@@ -12,8 +12,8 @@
 #include <QMenu>
 #include <QInputDialog>
 #include <QUrl>
-#include <QMqttTopicFilter>
-#include <QMqttTopicName>
+#include "QMqttTopicFilter"
+#include "QMqttTopicName"
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -31,8 +31,10 @@ SubscribeWidget::SubscribeWidget(QWidget *parent)
         QStringLiteral("消息数")
     });
     m_ui->subscribedList->setColumnCount(2);
-    m_ui->subscribedList->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_ui->subscribedList->header()->setSectionResizeMode(0, QHeaderView::Interactive);
     m_ui->subscribedList->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_ui->subscribedList->header()->setStretchLastSection(false);
+    m_ui->subscribedList->setColumnWidth(0, 220);
     m_ui->subscribedList->setContextMenuPolicy(Qt::CustomContextMenu);
 
     connect(m_ui->subscribeButton, &QPushButton::clicked, this, &SubscribeWidget::sltSubscribeClicked);

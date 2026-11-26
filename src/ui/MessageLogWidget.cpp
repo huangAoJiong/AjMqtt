@@ -1,6 +1,6 @@
 ﻿#include "ui/MessageLogWidget.h"
 
-#include "ui_messagelogwidget.h"
+#include "ui_MessageLogWidget.h"
 
 #include <QAbstractItemView>
 #include <QHeaderView>
@@ -508,4 +508,3 @@ bool MessageLogWidget::exportCsvFile(const QString &filePath, const QList<Messag
     }
     return true;
 }
-

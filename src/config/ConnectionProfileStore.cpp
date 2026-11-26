@@ -75,6 +75,53 @@ bool ConnectionProfileStore::saveProfile(const ConnectionProfile &profile)
     return true;
 }
 
+bool ConnectionProfileStore::updateProfile(const QString &originalName, const ConnectionProfile &profile)
+{
+    if (originalName.isEmpty() || !profile.isValid())
+    {
+        return false;
+    }
+
+    QList<ConnectionProfile> all = allProfiles();
+    int originalIndex = -1;
+    for (int i = 0; i < all.size(); ++i)
+    {
+        if (all.at(i).m_name == originalName)
+        {
+            originalIndex = i;
+        }
+        else if (all.at(i).m_name == profile.m_name)
+        {
+            return false;
+        }
+    }
+
+    if (originalIndex < 0)
+    {
+        return false;
+    }
+
+    all[originalIndex] = profile;
+    writeProfiles(all);
+
+    if (originalName != profile.m_name)
+    {
+        QStringList recent = recentConnections();
+        const int recentIndex = recent.indexOf(originalName);
+        if (recentIndex >= 0)
+        {
+            recent[recentIndex] = profile.m_name;
+            recent.removeDuplicates();
+            QSettings settings(ConfigConstants::kOrgName, ConfigConstants::kAppName);
+            settings.setValue(ConfigConstants::kRecentList, recent);
+            emit sigRecentChanged();
+        }
+    }
+
+    emit sigProfilesChanged();
+    return true;
+}
+
 bool ConnectionProfileStore::deleteProfile(const QString &name)
 {
     QList<ConnectionProfile> all = allProfiles();

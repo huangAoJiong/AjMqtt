@@ -1,125 +1,100 @@
 # AjMqtt
 
-[中文](#中文说明) | [English](#english)
+[涓枃](#涓枃璇存槑) | [English](#english)
 
 ![AjMqtt icon](assets/AjMqtt-icon.png)
 
-## 中文说明
+## 涓枃璇存槑
 
-AjMqtt 是一款基于 Qt Widgets 和 Qt MQTT 模块开发的桌面 MQTT 客户端。它用于管理多个 Broker 连接配置、发布消息、订阅主题、查看接收日志，并按连接、主题、关键字和时间等条件过滤消息。
+AjMqtt 鏄竴娆惧熀浜?Qt Widgets 鍜?Qt MQTT 妯″潡寮€鍙戠殑妗岄潰 MQTT 瀹㈡埛绔€傚畠鐢ㄤ簬绠＄悊澶氫釜 Broker 杩炴帴閰嶇疆銆佸彂甯冩秷鎭€佽闃呬富棰樸€佹煡鐪嬫帴鏀舵棩蹇楋紝骞舵寜杩炴帴銆佷富棰樸€佸叧閿瓧鍜屾椂闂寸瓑鏉′欢杩囨护娑堟伅銆?
+### 涓昏鍔熻兘
 
-### 主要功能
+- 鍒涘缓銆佺紪杈戙€佸鍒躲€佷繚瀛樺拰澶嶇敤 MQTT Broker 杩炴帴閰嶇疆
+- 涓轰笉鍚岃繛鎺ョ淮鎶ょ嫭绔?MQTT 浼氳瘽锛屽苟閫氳繃鍚庡彴宸ヤ綔绾跨▼澶勭悊缃戠粶閫氫俊
+- 宸︿晶杩炴帴閰嶇疆鏍忔敮鎸佹敹璧峰拰灞曞紑锛屽睍寮€鏃舵仮澶嶄箣鍓嶅搴?- 鍙戝竷闈㈡澘鏀寔 UTF-8銆丣SON銆丠EX銆丅ase64 绛夎礋杞借緭鍏ユ牸寮?- 鏀寔鍗曟鍙戝竷鍜屾寜杩炴帴鐙珛杩愯鐨勫畾鏃跺彂甯冧换鍔?- 瀹氭椂鍙戝竷浼氶攣瀹氬紑濮嬫椂鐨勮繛鎺ャ€佷富棰樸€佽礋杞姐€丵oS 鍜?Retain 璁剧疆锛岄伩鍏嶅垏鎹㈣繛鎺ュ悗璇彂
+- 鏀寔淇濆瓨甯哥敤鍙戝竷妯℃澘锛屼究浜庨噸澶嶅彂閫佸浐瀹氫富棰樺拰璐熻浇
+- 璁㈤槄闈㈡澘鏀寔涓婚璁㈤槄銆佸彇娑堣闃呫€佹殏鍋?鎭㈠璁㈤槄銆佷富棰樺埆鍚嶅拰娑堟伅璁℃暟
+- 璁㈤槄娑堟伅闃呰鍖烘敮鎸?Text銆丣SON銆丠EX銆丅ase64 鏄剧ず鏍煎紡鍒囨崲
+- 娑堟伅鏃ュ織鏀寔鎸夎繛鎺ヤ綔鐢ㄥ煙銆佷富棰樿繃婊ゅ櫒銆佸叧閿瓧鍜屾椂闂磋寖鍥磋繃婊?- 鏀寔瀵煎嚭褰撳墠杩炴帴鎺ユ敹鍒扮殑娑堟伅涓?CSV
+- 浣跨敤 `QSettings` 鎸佷箙鍖栬繛鎺ラ厤缃€佹渶杩戣繛鎺ャ€佺獥鍙ｇ姸鎬併€佷富棰樺亸濂姐€佸彂甯冨伐浣滃尯鍜岃闃呰鍒?- 鍐呯疆鏅€氥€佺櫧澶┿€侀粦澶滀笁濂楃晫闈富棰?- 鍖呭惈杩囨护鍣ㄣ€侀厤缃瓨鍌ㄣ€丮QTT 閫傞厤鍣ㄣ€佸彂甯冮潰鏉裤€佽闃呴潰鏉垮拰娑堟伅鏃ュ織绛夋祴璇?
+### 鐜瑕佹眰
 
-- 创建、编辑、复制、保存和复用 MQTT Broker 连接配置
-- 为不同连接维护独立 MQTT 会话，并通过后台工作线程处理网络通信
-- 左侧连接配置栏支持收起和展开，展开时恢复之前宽度
-- 发布面板支持 UTF-8、JSON、HEX、Base64 等负载输入格式
-- 支持单次发布和按连接独立运行的定时发布任务
-- 定时发布会锁定开始时的连接、主题、负载、QoS 和 Retain 设置，避免切换连接后误发
-- 支持保存常用发布模板，便于重复发送固定主题和负载
-- 订阅面板支持主题订阅、取消订阅、暂停/恢复订阅、主题别名和消息计数
-- 订阅消息阅读区支持 Text、JSON、HEX、Base64 显示格式切换
-- 消息日志支持按连接作用域、主题过滤器、关键字和时间范围过滤
-- 支持导出当前连接接收到的消息为 CSV
-- 使用 `QSettings` 持久化连接配置、最近连接、窗口状态、主题偏好、发布工作区和订阅计划
-- 内置普通、白天、黑夜三套界面主题
-- 包含过滤器、配置存储、MQTT 适配器、发布面板、订阅面板和消息日志等测试
-
-### 环境要求
-
-- 支持 C++17 的编译器
-- Qt 5，并安装以下模块：
-  - Qt Core
+- 鏀寔 C++17 鐨勭紪璇戝櫒
+- Qt 5锛屽苟瀹夎浠ヤ笅妯″潡锛?  - Qt Core
   - Qt Widgets
   - Qt MQTT
   - Qt Network
-  - Qt Test（仅测试工程需要）
+  - Qt Test锛堜粎娴嬭瘯宸ョ▼闇€瑕侊級
 - qmake
 
-根据 Qt 的安装方式不同，Qt MQTT 可能需要单独安装。
+鏍规嵁 Qt 鐨勫畨瑁呮柟寮忎笉鍚岋紝Qt MQTT 鍙兘闇€瑕佸崟鐙畨瑁呫€?
+### 鏋勫缓
 
-### 构建
-
-在项目根目录执行：
-
+鍦ㄩ」鐩牴鐩綍鎵ц锛?
 ```sh
 qmake AjMqtt.pro
 make
 ```
 
-Windows + MinGW 环境可使用对应 Qt 套件中的工具：
-
+Windows + MinGW 鐜鍙娇鐢ㄥ搴?Qt 濂椾欢涓殑宸ュ叿锛?
 ```powershell
 qmake AjMqtt.pro -spec win32-g++
 mingw32-make -j4
 ```
 
-Debug 或 Release 可执行程序会输出到仓库上层的 `bin/` 对应目录。也可以直接在 Qt Creator 中打开 `AjMqtt.pro`，选择兼容的 Qt Kit 后编译。
+Debug 鎴?Release 鍙墽琛岀▼搴忎細杈撳嚭鍒颁粨搴撲笂灞傜殑 `bin/` 瀵瑰簲鐩綍銆備篃鍙互鐩存帴鍦?Qt Creator 涓墦寮€ `AjMqtt.pro`锛岄€夋嫨鍏煎鐨?Qt Kit 鍚庣紪璇戙€?
+### 杩愯娴嬭瘯
 
-### 运行测试
-
-测试代码使用独立的 qmake 工程：
-
+娴嬭瘯浠ｇ爜浣跨敤鐙珛鐨?qmake 宸ョ▼锛?
 ```powershell
 cd tests
 qmake tests.pro -spec win32-g++
 mingw32-make -j4
 ```
 
-运行生成的测试程序：
+杩愯鐢熸垚鐨勬祴璇曠▼搴忥細
 
 ```powershell
 .\debug\AjMqttTests.exe
 ```
 
-如果需要把每个测试类输出到独立日志文件，可以设置：
+濡傛灉闇€瑕佹妸姣忎釜娴嬭瘯绫昏緭鍑哄埌鐙珛鏃ュ織鏂囦欢锛屽彲浠ヨ缃細
 
 ```powershell
 $env:AJMQTT_TEST_LOG_DIR = "$PWD\test-logs"
 .\debug\AjMqttTests.exe
 ```
 
-### Windows 安装包
-
-项目提供了 Windows 打包脚本：
-
+### Windows 瀹夎鍖?
+椤圭洰鎻愪緵浜?Windows 鎵撳寘鑴氭湰锛?
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\packaging\build-installer.ps1
 ```
 
-脚本会构建 64 位 Release 程序，收集 Qt 和 MinGW 运行时文件，并在 `dist/` 下生成安装包或 ZIP 安装包。`dist/` 是生成输出，不建议提交到仓库。
-
-### 项目结构
+鑴氭湰浼氭瀯寤?64 浣?Release 绋嬪簭锛屾敹闆?Qt 鍜?MinGW 杩愯鏃舵枃浠讹紝骞跺湪 `dist/` 涓嬬敓鎴愬畨瑁呭寘鎴?ZIP 瀹夎鍖呫€俙dist/` 鏄敓鎴愯緭鍑猴紝涓嶅缓璁彁浜ゅ埌浠撳簱銆?
+### 椤圭洰缁撴瀯
 
 ```text
 AjMqtt/
-|-- assets/                 应用图标
-|-- packaging/              Windows 打包和安装脚本
-|-- src/
-|   |-- config/             连接配置和最近连接持久化
-|   |-- domain/             连接、消息、过滤规则和 MQTT 接口
-|   |-- logging/            消息存储和过滤
-|   |-- services/           MQTT 会话适配器和工作线程
-|   `-- ui/                 Qt Widgets 界面、Designer 表单和样式表
-|-- tests/                  单元测试和界面组件测试
-|-- AjMqtt.pro              主 qmake 工程
-|-- AjMqtt.qrc              Qt 资源集合
-|-- project.pri             公共 qmake 配置
-`-- main.cpp                应用入口
+|-- assets/                 搴旂敤鍥炬爣
+|-- packaging/              Windows 鎵撳寘鍜屽畨瑁呰剼鏈?|-- src/
+|   |-- config/             杩炴帴閰嶇疆鍜屾渶杩戣繛鎺ユ寔涔呭寲
+|   |-- domain/             杩炴帴銆佹秷鎭€佽繃婊よ鍒欏拰 MQTT 鎺ュ彛
+|   |-- logging/            娑堟伅瀛樺偍鍜岃繃婊?|   |-- services/           MQTT 浼氳瘽閫傞厤鍣ㄥ拰宸ヤ綔绾跨▼
+|   `-- ui/                 Qt Widgets 鐣岄潰銆丏esigner 琛ㄥ崟鍜屾牱寮忚〃
+|-- tests/                  鍗曞厓娴嬭瘯鍜岀晫闈㈢粍浠舵祴璇?|-- AjMqtt.pro              涓?qmake 宸ョ▼
+|-- AjMqtt.qrc              Qt 璧勬簮闆嗗悎
+|-- project.pri             鍏叡 qmake 閰嶇疆
+`-- main.cpp                搴旂敤鍏ュ彛
 ```
 
-### 配置与安全
+### 閰嶇疆涓庡畨鍏?
+杩炴帴閰嶇疆銆佹渶杩戣繛鎺ャ€佺獥鍙ｇ姸鎬併€佷富棰樺亸濂姐€佸彂甯冨伐浣滃尯鍜岃闃呰鍒掗€氳繃 `QSettings` 淇濆瓨銆傝涓嶈鎶婄湡瀹?Broker 瀵嗙爜銆佽闂护鐗屾垨鏈湴杩愯閰嶇疆鎻愪氦鍒版簮鐮佷粨搴撱€?
+### 椤圭洰鐘舵€?
+AjMqtt 褰撳墠澶勪簬鏃╂湡杩唬闃舵锛岀増鏈彿涓?`5.0.0`銆備粨搴撳皻鏈坊鍔犲紑婧愯鍙瘉锛涘鏋滈渶瑕佹寮忓紑婧愶紝搴斿悗缁ˉ鍏呭悎閫傜殑璁稿彲璇佹枃浠躲€?
+### 鍙備笌璐＄尞
 
-连接配置、最近连接、窗口状态、主题偏好、发布工作区和订阅计划通过 `QSettings` 保存。请不要把真实 Broker 密码、访问令牌或本地运行配置提交到源码仓库。
-
-### 项目状态
-
-AjMqtt 当前处于早期迭代阶段，版本号为 `1.0.0.0`。仓库尚未添加开源许可证；如果需要正式开源，应后续补充合适的许可证文件。
-
-### 参与贡献
-
-欢迎提交 Issue 和 Pull Request。提交修改时，请不要加入 qmake 自动生成文件、编译输出、测试日志或打包产物；功能变更建议同步补充或更新测试。
-
+娆㈣繋鎻愪氦 Issue 鍜?Pull Request銆傛彁浜や慨鏀规椂锛岃涓嶈鍔犲叆 qmake 鑷姩鐢熸垚鏂囦欢銆佺紪璇戣緭鍑恒€佹祴璇曟棩蹇楁垨鎵撳寘浜х墿锛涘姛鑳藉彉鏇村缓璁悓姝ヨˉ鍏呮垨鏇存柊娴嬭瘯銆?
 ## English
 
 AjMqtt is a desktop MQTT client built with Qt Widgets and the Qt MQTT module. It helps manage multiple broker profiles, publish messages, subscribe to topics, inspect received messages, and filter logs by connection, topic, keyword, and time range.
@@ -139,8 +114,8 @@ AjMqtt is a desktop MQTT client built with Qt Widgets and the Qt MQTT module. It
 - Display received payloads as Text, JSON, HEX, or Base64 in the subscription reader
 - Filter message logs by connection scope, topic filter, keyword, and time range
 - Export received messages for the current connection to CSV
-- Persist profiles, recent connections, window state, theme preference, publish workspaces, and subscription plans with `QSettings`
-- Switch between normal, day, and night themes
+- Persist profiles, recent connections, window state, theme selection, publish workspaces, and subscription plans with `QSettings`
+- Load UI themes from the runtime themes folder
 - Run tests for filtering, profile storage, MQTT adapters, publishing, subscriptions, and message logs
 
 ### Requirements
@@ -228,11 +203,11 @@ AjMqtt/
 
 ### Configuration And Security
 
-Connection profiles, recent connections, window state, theme preferences, publish workspaces, and subscription plans are stored through `QSettings`. Avoid committing real broker passwords, access tokens, or local runtime configuration to source control.
+Connection profiles, recent connections, window state, theme selections, publish workspaces, and subscription plans are stored through `QSettings`. Avoid committing real broker passwords, access tokens, or local runtime configuration to source control.
 
 ### Status
 
-AjMqtt is currently in an early iteration stage at version `1.0.0.0`. The repository does not yet include an open-source license; add an appropriate license before treating it as a formal open-source project.
+AjMqtt is currently in an early iteration stage at version `5.0.0`. The repository does not yet include an open-source license; add an appropriate license before treating it as a formal open-source project.
 
 ### Contributing
 

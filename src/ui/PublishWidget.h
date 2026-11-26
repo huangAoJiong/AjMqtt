@@ -63,6 +63,10 @@ signals:
     void sigPublishRequested(const QStringList &targets, const QString &topic,
                              const QByteArray &payload, int qos, bool retain);
 
+    void sigPublishLogRequested(const QStringList &targets, const QString &topic,
+                                const QByteArray &payload, int qos, bool retain,
+                                int count, int intervalMs, bool timed);
+
 private slots:
     // 响应“发布”按钮点击。
     void sltPublishClicked();
@@ -85,6 +89,9 @@ private slots:
     // 加载选中的已保存发布配置到界面。
     void sltSavedTopicSelected(QListWidgetItem *item);
 
+    // 直接发布指定的已保存主题。
+    void sltSendSavedTopic(int row);
+
 private:
     // 更新定时发布按钮文本。
     void updateTimedPublishButtonText();
@@ -95,7 +102,16 @@ private:
     // 判断锁定的定时发布目标是否包含当前连接。
     bool timedPublishTargetsCurrentConnection() const;
 
-    void stopTimedPublishForConnection(const QString &connectionName);
+    QString timedPublishTaskKey(const QString &connectionName, const QString &savedName, const QString &topic) const;
+    QString currentTimedPublishTaskKey() const;
+    QString currentSavedTopicName() const;
+    bool isTimedPublishTaskActive(const QString &taskKey) const;
+    void stopTimedPublishTask(const QString &taskKey);
+    void stopTimedPublishTasksForConnection(const QString &connectionName);
+    void updateSavedTopicTimedStates();
+
+    // 重建已保存主题的显示行和发送按钮。
+    void rebuildSavedTopicsList();
 
     // 从界面收集发布请求参数。
     bool collectPublishRequest(QString *topic, QByteArray *payload, int *qos, bool *retain) const;
@@ -129,6 +145,8 @@ private:
     struct TimedPublishTask
     {
         QTimer *timer = nullptr;
+        QString connectionName;
+        QString savedName;
         QString topic;
         QByteArray payload;
         int qos = 0;
@@ -149,25 +167,8 @@ private:
     // 当前选中连接名称。
     QString m_currentConnection;
 
-    // 定时发布开始时锁定的目标连接。
+    // 定时发布任务，key 为连接名和 MQTT topic 的组合。
     QHash<QString, TimedPublishTask> m_timedPublishTasks;
-
-    QStringList m_lockedTimedTargets;
-
-    // 定时发布开始时锁定的主题。
-    QString m_lockedTopic;
-
-    // 定时发布开始时锁定的负载。
-    QByteArray m_lockedPayload;
-
-    // 定时发布开始时锁定的 QoS。
-    int m_lockedQos = 0;
-
-    // 定时发布开始时锁定的 retain 标记。
-    bool m_lockedRetain = false;
-
-    // 定时发布剩余发送次数，0 表示不限次数。
-    int m_remainingTimedPublishes = 0;
 };
 
 #endif // PUBLISHWIDGET_H

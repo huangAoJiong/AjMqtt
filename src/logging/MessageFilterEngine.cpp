@@ -1,8 +1,8 @@
 #include "logging/MessageFilterEngine.h"
 
 #include <QRegularExpression>
-#include <QMqttTopicFilter>
-#include <QMqttTopicName>
+#include "QMqttTopicFilter"
+#include "QMqttTopicName"
 
 QList<MessageRecord> MessageFilterEngine::filter(
     const QList<MessageRecord> &records,

@@ -10,8 +10,8 @@ $releaseDir = Join-Path $projectDir 'bin\Release'
 $distDir = Join-Path $projectDir 'dist'
 $workDir = Join-Path $distDir '_installer_work'
 $payloadDir = Join-Path $workDir 'payload'
-$output = Join-Path $distDir 'AjMqtt-1.0.0-Windows-x64-Setup.exe'
-$zipOutput = Join-Path $distDir 'AjMqtt-1.0.0-Windows-x64-Installer.zip'
+$output = Join-Path $distDir 'AjMqtt-5.0.0-Windows-x64-Setup.exe'
+$zipOutput = Join-Path $distDir 'AjMqtt-5.0.0-Windows-x64-Installer.zip'
 $env:PATH = "$MingwDir\bin;$QtDir\bin;$env:PATH"
 
 if (-not $SkipBuild) {
@@ -74,7 +74,7 @@ InstallPrompt=
 DisplayLicense=
 FinishMessage="AjMqtt installation completed."
 TargetName="$output"
-FriendlyName="AjMqtt 1.0.0 Setup"
+FriendlyName="AjMqtt 5.0.0 Setup"
 AppLaunched="install.cmd"
 PostInstallCmd=<None>
 AdminQuietInstCmd=
@@ -91,7 +91,7 @@ SourceFiles0=$workDir\
 "@
 Set-Content -LiteralPath $sedPath -Value $sed -Encoding Default
 Remove-Item -LiteralPath $output -Force -ErrorAction SilentlyContinue
-Get-ChildItem -LiteralPath $distDir -Filter '~AjMqtt-1.0.0-Windows-x64-Setup.*' -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem -LiteralPath $distDir -Filter '~AjMqtt-5.0.0-Windows-x64-Setup.*' -ErrorAction SilentlyContinue | Remove-Item -Force
 $iexpress = Start-Process -FilePath "$env:SystemRoot\System32\iexpress.exe" -ArgumentList '/N','/Q',("`"$sedPath`"") -Wait -PassThru
 if ($iexpress.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $output)) {
     Remove-Item -LiteralPath $zipOutput -Force -ErrorAction SilentlyContinue

@@ -1,6 +1,6 @@
 ﻿#include "ui/ConnectionEditDialog.h"
 
-#include "ui_connectioneditdialog.h"
+#include "ui_ConnectionEditDialog.h"
 
 ConnectionEditDialog::ConnectionEditDialog(QWidget *parent)
     : QDialog(parent)
@@ -23,6 +23,7 @@ void ConnectionEditDialog::setProfile(const ConnectionProfile &profile)
     m_ui->portSpin->setValue(profile.m_port);
     m_ui->userNameEdit->setText(profile.m_userName);
     m_ui->passwordEdit->setText(profile.m_password);
+    m_ui->clientIdEdit->setText(profile.m_clientId);
     m_ui->qosCombo->setCurrentIndex(profile.m_defaultQoS);
     m_ui->autoConnectCheck->setChecked(profile.m_autoConnect);
     m_ui->cleanSessionCheck->setChecked(profile.m_cleanSession);
@@ -38,6 +39,7 @@ ConnectionProfile ConnectionEditDialog::profile() const
     p.m_port                = static_cast<quint16>(m_ui->portSpin->value());
     p.m_userName            = m_ui->userNameEdit->text().trimmed();
     p.m_password            = m_ui->passwordEdit->text();
+    p.m_clientId            = m_ui->clientIdEdit->text().trimmed();
     p.m_defaultQoS          = m_ui->qosCombo->currentIndex();
     p.m_autoConnect         = m_ui->autoConnectCheck->isChecked();
     p.m_cleanSession        = m_ui->cleanSessionCheck->isChecked();

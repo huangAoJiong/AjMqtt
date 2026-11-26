@@ -1,5 +1,7 @@
 ﻿#include "ui/MainWindow.h"
 #include <QApplication>
+#include <QActionGroup>
+#include <QDir>
 #include <QLabel>
 #include <QMenu>
 #include <QMessageBox>
@@ -7,18 +9,22 @@
 #include <QAction>
 #include <QStyle>
 #include <QCloseEvent>
-#include <QFile>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QSignalBlocker>
 #include <QSizePolicy>
+#include <QSpinBox>
 #include <QVBoxLayout>
-#include "ui_mainwindow.h"
+#include <QWidgetAction>
+#include "LaThemeManager.h"
+#include "ui_MainWindow.h"
 #include "config/ConnectionProfileStore.h"
 #include "ui/ConnectionEditDialog.h"
 #include "services/MqttSessionAdapter.h"
 #include "config/ConfigConstants.h"
 #include "domain/MqttError.h"
+#include "logging/BackgroundLogWriter.h"
 
 namespace {
 class ConnectionCard : public QFrame
@@ -71,6 +77,18 @@ private:
     QLabel *m_status = nullptr;
     QLabel *m_arrow = nullptr;
 };
+
+QString logPayloadText(const QByteArray &payload)
+{
+    QString text = QString::fromUtf8(payload);
+    if (text.isEmpty() && !payload.isEmpty())
+    {
+        text = QStringLiteral("0x") + QString::fromLatin1(payload.toHex(' '));
+    }
+    text.replace(QLatin1Char('\r'), QStringLiteral("\\r"));
+    text.replace(QLatin1Char('\n'), QStringLiteral("\\n"));
+    return text;
+}
 }
 
 MainWindow::MainWindow(QWidget *parent)
@@ -222,9 +240,13 @@ void MainWindow::sltEditConnection()
     if (dialog.exec() == QDialog::Accepted)
     {
         ConnectionProfile np = dialog.profile();
-        m_profileStore->saveProfile(np);
+        if (!m_profileStore->updateProfile(name, np))
+        {
+            QMessageBox::warning(this, QStringLiteral("提示"), QStringLiteral("连接配置无法更新，名称可能已被占用。"));
+            return;
+        }
         synchronizeConnectedSessions();
-        if (m_currentProfile.m_name == np.m_name) m_currentProfile = np;
+        if (m_currentProfile.m_name == name) m_currentProfile = np;
         refreshConnectionList();
     }
 }
@@ -330,6 +352,40 @@ void MainWindow::sltPublish(const QStringList &targets, const QString &topic,
     }
 }
 
+void MainWindow::sltPublishLogRequested(const QStringList &targets, const QString &topic,
+                                        const QByteArray &payload, int qos, bool retain,
+                                        int count, int intervalMs, bool timed)
+{
+    if (!saveLogEnabled())
+    {
+        return;
+    }
+
+    const QString targetText = targets.join(QStringLiteral(","));
+    if (timed)
+    {
+        const QString countText = count > 0
+            ? QString::number(count)
+            : QStringLiteral("不限");
+        logTextIfEnabled(QStringLiteral("发布-定时启动 | 连接=%1 | 次数=%2 | 间隔=%3ms | QoS=%4 | Retain=%5 | topic=%6 | payload=%7")
+            .arg(targetText,
+                 countText,
+                 QString::number(intervalMs),
+                 QString::number(qos),
+                 retain ? QStringLiteral("true") : QStringLiteral("false"),
+                 topic,
+                 logPayloadText(payload)));
+        return;
+    }
+
+    logTextIfEnabled(QStringLiteral("发布 | 连接=%1 | QoS=%2 | Retain=%3 | topic=%4 | payload=%5")
+        .arg(targetText,
+             QString::number(qos),
+             retain ? QStringLiteral("true") : QStringLiteral("false"),
+             topic,
+             logPayloadText(payload)));
+}
+
 void MainWindow::sltSubscribe(const QString &topic, int qos)
 {
     if (m_activeSession && m_activeSession->state() == IMqttSessionAdapter::State::Connected)
@@ -377,6 +433,14 @@ void MainWindow::updatePublishTargets()
 void MainWindow::sltMessageReceived(const MessageRecord &record)
 {
     m_ui->subscribeWidget->sltAddMessage(record);
+    logTextIfEnabled(QStringLiteral("%1 | 消息时间=%2 | 连接=%3 | QoS=%4 | Retain=%5 | topic=%6 | payload=%7")
+        .arg(MessageRecord::directionToString(record.m_direction),
+             record.m_timestamp.toString(Qt::ISODateWithMs),
+             record.m_connectionName,
+             QString::number(record.m_qos),
+             record.m_retain ? QStringLiteral("true") : QStringLiteral("false"),
+             record.m_topic,
+             logPayloadText(record.m_payload)));
 }
 
 void MainWindow::sltStateChanged(IMqttSessionAdapter::State state)
@@ -590,8 +654,35 @@ void MainWindow::sltBtnLinkShow()
     m_ui->splitter->setSizes(QList<int>() << leftWidth << qMax(200, totalWidth - leftWidth));
 }
 
+void MainWindow::sltSaveLogToggled(bool checked)
+{
+    m_saveLogEnabled = checked;
+    QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName)
+        .setValue(ConfigConstants::kSaveLogEnabled, checked);
+    if (checked)
+    {
+        BackgroundLogWriter::instance()->logText(QStringLiteral("保存日志已开启"));
+    }
+}
+
+void MainWindow::sltLogMaxSizeChanged(int valueMb)
+{
+    QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName)
+        .setValue(ConfigConstants::kLogFileMaxSizeMb, valueMb);
+    applyLogSettings();
+}
+
+void MainWindow::sltLogBackupCountChanged(int count)
+{
+    QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName)
+        .setValue(ConfigConstants::kLogFileBackupCount, count);
+    applyLogSettings();
+}
+
 void MainWindow::setupConnections()
 {
+    setupLogToolControls();
+
     connect(m_ui->btnLinkHide, &QPushButton::clicked, this, &MainWindow::sltBtnLinkHide);
     connect(m_ui->btnLinkShow, &QPushButton::clicked, this, &MainWindow::sltBtnLinkShow);
 
@@ -612,37 +703,68 @@ void MainWindow::setupConnections()
     });
     connect(m_ui->connectionListView, &QListWidget::itemDoubleClicked, this, &MainWindow::sltConnect);
     connect(m_ui->publishWidget, &PublishWidget::sigPublishRequested, this, &MainWindow::sltPublish);
+    connect(m_ui->publishWidget, &PublishWidget::sigPublishLogRequested,
+            this, &MainWindow::sltPublishLogRequested);
     connect(m_ui->subscribeWidget, &SubscribeWidget::sigSubscribeRequested, this, &MainWindow::sltSubscribe);
     connect(m_ui->subscribeWidget, &SubscribeWidget::sigUnsubscribeRequested, this, &MainWindow::sltUnsubscribe);
     connect(m_ui->subscribeWidget, &SubscribeWidget::sigSubscriptionPaused, this, &MainWindow::sltSubscriptionPaused);
     connect(m_ui->actionExit, &QAction::triggered, this, &QWidget::close);
+    connect(m_ui->actionSaveLog, &QAction::toggled, this, &MainWindow::sltSaveLogToggled);
     connect(m_ui->actionAbout, &QAction::triggered, this, [this]()
-    { QMessageBox::about(this, QStringLiteral("关于 AjMqtt"), QStringLiteral("AjMqtt v3.2\n\n基于 Qt MQTT 的 MQTT 桌面工具\n(By Haoj)")); });
+    { QMessageBox::about(this, QStringLiteral("关于 AjMqtt"), QStringLiteral("AjMqtt v4.1\n\n基于 Qt MQTT 的 MQTT 桌面工具\n(By Haoj)")); });
 
-    auto makeTA = [this](QAction *a, const QString &p)
-    { connect(a, &QAction::triggered, this, [this,a,p]()
-      { if (!a->isChecked()) a->setChecked(true);
-        if (a!=m_ui->actionThemeNormal) m_ui->actionThemeNormal->setChecked(false);
-        if (a!=m_ui->actionThemeDay) m_ui->actionThemeDay->setChecked(false);
-        if (a!=m_ui->actionThemeNight) m_ui->actionThemeNight->setChecked(false);
-        applyStyleSheet(p);
-        QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName).setValue(ConfigConstants::kThemeKey, a->objectName()); }); };
-    makeTA(m_ui->actionThemeNormal, QStringLiteral(":/styles/src/ui/AjMqtt.qss"));
-    makeTA(m_ui->actionThemeDay, QStringLiteral(":/styles/src/ui/AjMqtt-Day.qss"));
-    makeTA(m_ui->actionThemeNight, QStringLiteral(":/styles/src/ui/AjMqtt-Night.qss"));
+    setupThemeMenu();
+}
 
-    QSettings s(ConfigConstants::kOrgName, ConfigConstants::kAppName);
-    QString tn = s.value(ConfigConstants::kThemeKey, QStringLiteral("actionThemeNormal")).toString();
-    if (tn == QStringLiteral("actionThemeDay"))
-    { m_ui->actionThemeDay->setChecked(true); m_ui->actionThemeNormal->setChecked(false); applyStyleSheet(QStringLiteral(":/styles/src/ui/AjMqtt-Day.qss")); }
-    else if (tn == QStringLiteral("actionThemeNight"))
-    { m_ui->actionThemeNight->setChecked(true); m_ui->actionThemeNormal->setChecked(false); applyStyleSheet(QStringLiteral(":/styles/src/ui/AjMqtt-Night.qss")); }
+void MainWindow::setupLogToolControls()
+{
+    auto *container = new QWidget(m_ui->menu);
+    auto *layout = new QHBoxLayout(container);
+    layout->setContentsMargins(12, 6, 12, 6);
+    layout->setSpacing(6);
+
+    auto *sizeLabel = new QLabel(QStringLiteral("单文件(MB)"), container);
+    m_logMaxSizeSpinBox = new QSpinBox(container);
+    m_logMaxSizeSpinBox->setRange(1, 4096);
+    m_logMaxSizeSpinBox->setValue(10);
+    m_logMaxSizeSpinBox->setFixedWidth(82);
+
+    auto *countLabel = new QLabel(QStringLiteral("保留文件"), container);
+    m_logBackupCountSpinBox = new QSpinBox(container);
+    m_logBackupCountSpinBox->setRange(0, 100);
+    m_logBackupCountSpinBox->setValue(5);
+    m_logBackupCountSpinBox->setFixedWidth(70);
+
+    layout->addWidget(sizeLabel);
+    layout->addWidget(m_logMaxSizeSpinBox);
+    layout->addWidget(countLabel);
+    layout->addWidget(m_logBackupCountSpinBox);
+
+    auto *action = new QWidgetAction(m_ui->menu);
+    action->setDefaultWidget(container);
+    m_ui->menu->addAction(action);
+
+    connect(m_logMaxSizeSpinBox, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, &MainWindow::sltLogMaxSizeChanged);
+    connect(m_logBackupCountSpinBox, QOverload<int>::of(&QSpinBox::valueChanged),
+            this, &MainWindow::sltLogBackupCountChanged);
 }
 
 void MainWindow::saveSettings()
 {
     QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName).setValue(ConfigConstants::kWindowGeometry, saveGeometry());
     QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName).setValue(ConfigConstants::kWindowState, saveState());
+    QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName).setValue(ConfigConstants::kSaveLogEnabled, m_saveLogEnabled);
+    if (m_logMaxSizeSpinBox)
+    {
+        QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName)
+            .setValue(ConfigConstants::kLogFileMaxSizeMb, m_logMaxSizeSpinBox->value());
+    }
+    if (m_logBackupCountSpinBox)
+    {
+        QSettings(ConfigConstants::kOrgName, ConfigConstants::kAppName)
+            .setValue(ConfigConstants::kLogFileBackupCount, m_logBackupCountSpinBox->value());
+    }
 }
 
 void MainWindow::restoreSettings()
@@ -650,15 +772,126 @@ void MainWindow::restoreSettings()
     QSettings s(ConfigConstants::kOrgName, ConfigConstants::kAppName);
     QByteArray g = s.value(ConfigConstants::kWindowGeometry).toByteArray();
     QByteArray st = s.value(ConfigConstants::kWindowState).toByteArray();
+    m_saveLogEnabled = s.value(ConfigConstants::kSaveLogEnabled, false).toBool();
+    {
+        QSignalBlocker blocker(m_ui->actionSaveLog);
+        m_ui->actionSaveLog->setChecked(m_saveLogEnabled);
+    }
+    if (m_logMaxSizeSpinBox)
+    {
+        QSignalBlocker blocker(m_logMaxSizeSpinBox);
+        m_logMaxSizeSpinBox->setValue(qBound(1, s.value(ConfigConstants::kLogFileMaxSizeMb, 10).toInt(), 4096));
+    }
+    if (m_logBackupCountSpinBox)
+    {
+        QSignalBlocker blocker(m_logBackupCountSpinBox);
+        m_logBackupCountSpinBox->setValue(qBound(0, s.value(ConfigConstants::kLogFileBackupCount, 5).toInt(), 100));
+    }
+    applyLogSettings();
     if (!g.isEmpty()) restoreGeometry(g);
     if (!st.isEmpty()) restoreState(st);
 }
 
-void MainWindow::applyStyleSheet(const QString &p)
+bool MainWindow::saveLogEnabled() const
 {
-    QFile f(p);
-    if (f.open(QIODevice::ReadOnly|QIODevice::Text))
-        qApp->setStyleSheet(QString::fromUtf8(f.readAll()));
+    return m_saveLogEnabled;
+}
+
+void MainWindow::logTextIfEnabled(const QString &message) const
+{
+    if (!m_saveLogEnabled)
+    {
+        return;
+    }
+
+    BackgroundLogWriter::instance()->logText(message);
+}
+
+void MainWindow::applyLogSettings()
+{
+    const int maxSizeMb = m_logMaxSizeSpinBox ? m_logMaxSizeSpinBox->value() : 10;
+    const int backupCount = m_logBackupCountSpinBox ? m_logBackupCountSpinBox->value() : 5;
+    BackgroundLogWriter::instance()->setMaxFileSize(static_cast<qint64>(maxSizeMb) * 1024 * 1024);
+    BackgroundLogWriter::instance()->setMaxBackupFiles(backupCount);
+}
+
+void MainWindow::setupThemeMenu()
+{
+    m_ui->menuTheme->clear();
+
+    QActionGroup *themeActionGroup = new QActionGroup(m_ui->menuTheme);
+    themeActionGroup->setExclusive(true);
+
+    QAction *defaultAction = m_ui->menuTheme->addAction(QStringLiteral("默认"));
+    defaultAction->setCheckable(true);
+    themeActionGroup->addAction(defaultAction);
+
+    const QStringList themeNames = LA_THEME_NAMES();
+    for (const QString &theme : themeNames)
+    {
+        QAction *themeAction = m_ui->menuTheme->addAction(theme);
+        themeAction->setCheckable(true);
+        themeAction->setData(theme);
+        themeActionGroup->addAction(themeAction);
+    }
+
+    updateThemeMenuSelection();
+
+    connect(m_ui->menuTheme, &QMenu::triggered, this, &MainWindow::sltThemeAction, Qt::UniqueConnection);
+    connect(LA_THEME_MANAGER(), &LaThemeManager::sigThemeApplied,
+            this, &MainWindow::updateThemeMenuSelection, Qt::UniqueConnection);
+    connect(LA_THEME_MANAGER(), &LaThemeManager::sigThemeCleared,
+            this, &MainWindow::updateThemeMenuSelection, Qt::UniqueConnection);
+    connect(LA_THEME_MANAGER(), &LaThemeManager::sigThemesChanged,
+            this, &MainWindow::setupThemeMenu, Qt::UniqueConnection);
+}
+
+void MainWindow::updateThemeMenuSelection()
+{
+    if (!m_ui || !m_ui->menuTheme)
+    {
+        return;
+    }
+
+    const QSignalBlocker blocker(m_ui->menuTheme);
+    const QString currentThemeName = LA_THEME_MANAGER()->currentThemeName();
+
+    for (QAction *action : m_ui->menuTheme->actions())
+    {
+        if (!action->isCheckable())
+        {
+            continue;
+        }
+
+        const bool isDefaultAction = !action->data().isValid();
+        action->setChecked(isDefaultAction ? currentThemeName.isEmpty()
+                                           : action->data().toString() == currentThemeName);
+    }
+}
+
+void MainWindow::sltThemeAction(QAction *action)
+{
+    if (!action)
+    {
+        return;
+    }
+
+    if (!action->data().isValid())
+    {
+        const LaThemeResult result = LA_THEME_CLEAR();
+        if (!result.success)
+        {
+            updateThemeMenuSelection();
+        }
+        return;
+    }
+
+    const QString themeName = action->data().toString();
+    const LaThemeResult result = LA_THEME_APPLY(themeName);
+    if (!result.success)
+    {
+        updateThemeMenuSelection();
+    }
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)

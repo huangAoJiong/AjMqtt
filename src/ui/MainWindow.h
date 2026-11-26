@@ -8,6 +8,8 @@
 #include "domain/IMqttSessionAdapter.h"
 
 class QLabel;
+class QAction;
+class QSpinBox;
 class MqttSessionAdapter;
 class ConnectionProfileStore;
 
@@ -45,7 +47,6 @@ public:
      * @param event 关闭事件。
      */
     void closeEvent(QCloseEvent *event) override;
-
 private slots:
     // 新建连接配置。
     void sltNewConnection();
@@ -68,6 +69,10 @@ private slots:
     // 处理发布面板发出的发布请求。
     void sltPublish(const QStringList &targets, const QString &topic,
                     const QByteArray &payload, int qos, bool retain);
+
+    void sltPublishLogRequested(const QStringList &targets, const QString &topic,
+                                const QByteArray &payload, int qos, bool retain,
+                                int count, int intervalMs, bool timed);
 
     // 订阅当前连接上的主题。
     void sltSubscribe(const QString &topic, int qos);
@@ -101,13 +106,19 @@ private slots:
 
     void sltBtnLinkHide();
     void sltBtnLinkShow();
+    void sltSaveLogToggled(bool checked);
+    void sltLogMaxSizeChanged(int valueMb);
+    void sltLogBackupCountChanged(int count);
+    void sltThemeAction(QAction *action);
 
 private:
     // 建立主窗口内部信号槽连接。
     void setupConnections();
 
-    // 应用指定资源路径的样式表。
-    void applyStyleSheet(const QString &resourcePath);
+    void setupLogToolControls();
+
+    void setupThemeMenu();
+    void updateThemeMenuSelection();
 
     // 更新底部状态栏中当前选中连接的状态。
     void updateStatusForSelectedConnection();
@@ -151,6 +162,12 @@ private:
     // 获取指定连接名称对应的会话状态。
     IMqttSessionAdapter::State sessionStateForConnection(const QString &connectionName) const;
 
+    bool saveLogEnabled() const;
+
+    void logTextIfEnabled(const QString &message) const;
+
+    void applyLogSettings();
+
 private:
     // 连接配置仓库。
     ConnectionProfileStore *m_profileStore;
@@ -173,6 +190,9 @@ private:
     // 底部状态栏当前连接名称标签。
     QLabel *m_connectionNameLabel;
     int m_leftPanelLastWidth = 250;
+    bool m_saveLogEnabled = false;
+    QSpinBox *m_logMaxSizeSpinBox = nullptr;
+    QSpinBox *m_logBackupCountSpinBox = nullptr;
 };
 
 #endif // MAINWINDOW_H

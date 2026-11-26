@@ -15,6 +15,7 @@ TestMessageLogWidget::TestMessageLogWidget()
 void TestMessageLogWidget::testBatchedAppendUpdatesTable()
 {
     MessageLogWidget widget;
+    widget.sltSetConnectionScope(QStringLiteral("测试连接"));
     widget.show();
 
     MessageRecord record(
