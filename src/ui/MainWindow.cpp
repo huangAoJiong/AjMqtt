@@ -62,7 +62,11 @@ public:
         setOnline(online);
     }
 
-    void setOnline(bool online) { setDynamicProperty("online", online); }
+    void setOnline(bool online)
+    {
+        m_status->setText(online ? QStringLiteral("●") : QString());
+        setDynamicProperty("online", online);
+    }
     void setSelected(bool selected) { setDynamicProperty("selected", selected); }
 
 private:

@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projectDir = Split-Path -Parent $PSScriptRoot
-$releaseDir = Join-Path $projectDir 'bin\Release'
+$releaseDir = [System.IO.Path]::GetFullPath((Join-Path $projectDir '..\..\bin\Release'))
 $distDir = Join-Path $projectDir 'dist'
 $workDir = Join-Path $distDir '_installer_work'
 $payloadDir = Join-Path $workDir 'payload'
@@ -33,6 +33,7 @@ if (-not (Test-Path (Join-Path $releaseDir 'AjMqtt.exe'))) {
 Remove-Item -LiteralPath $workDir -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $payloadDir | Out-Null
 Copy-Item -LiteralPath (Join-Path $releaseDir 'AjMqtt.exe') -Destination $payloadDir
+Copy-Item -LiteralPath (Join-Path $projectDir 'themes') -Destination $payloadDir -Recurse
 & "$QtDir\bin\windeployqt.exe" --release --compiler-runtime --no-translations (Join-Path $payloadDir 'AjMqtt.exe')
 if ($LASTEXITCODE -ne 0) { throw 'windeployqt failed' }
 
